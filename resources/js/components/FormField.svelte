@@ -2,6 +2,7 @@
     import type { HTMLInputAttributes } from 'svelte/elements';
     import Combobox from '@/components/Combobox.svelte';
     import FileField from '@/components/FileField.svelte';
+    import Icon from '@/components/Icon.svelte';
 
     let {
         label,
@@ -29,6 +30,8 @@
         /** Turns the field into a searchable dropdown: value => label, as Laravel sends it. */
         options?: Record<string, string>;
     } & Omit<HTMLInputAttributes, 'name'> = $props();
+
+    let shown = $state(false);
 
     const id = $props.id();
     const field = $derived({
@@ -75,6 +78,26 @@
             maxlength={rest.maxlength}
             value={rest.value}
         ></textarea>
+    {:else if rest.type === 'password'}
+        <div class="password">
+            <input
+                class="control"
+                {...rest}
+                {...field}
+                type={shown ? 'text' : 'password'}
+                autocapitalize="none"
+                spellcheck="false"
+            />
+            <button
+                class="button ghost square"
+                type="button"
+                aria-label="{shown ? 'Sembunyikan' : 'Tampilkan'} {label.toLowerCase()}"
+                aria-controls={id}
+                onclick={() => (shown = !shown)}
+            >
+                <Icon name={shown ? 'eye-off' : 'eye'} />
+            </button>
+        </div>
     {:else}
         <input class="control" {...rest} {...field} />
     {/if}
@@ -108,6 +131,25 @@
     textarea {
         padding-block: 0.5rem;
         resize: vertical;
+    }
+
+    .password {
+        position: relative;
+
+        input {
+            padding-right: calc(var(--control) + 0.25rem);
+
+            // Edge draws its own eye, which would sit next to ours.
+            &::-ms-reveal {
+                display: none;
+            }
+        }
+
+        button {
+            position: absolute;
+            top: 0;
+            right: 0;
+        }
     }
 
     .hint,
