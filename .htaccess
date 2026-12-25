@@ -1,0 +1,13 @@
+# Safety net for cPanel: if the document root is this folder instead of public/,
+# every request still goes through public/, so .env and storage stay unreachable.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Without mod_rewrite, refuse everything rather than expose the project.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

@@ -1,0 +1,19 @@
+<?php
+
+namespace {{ namespace }};
+
+use App\Http\Resources\BaseResource;
+use Illuminate\Http\Request;
+
+class {{ class }} extends BaseResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    protected function fields(Request $request): array
+    {
+        return [
+            //
+        ];
+    }
+}
