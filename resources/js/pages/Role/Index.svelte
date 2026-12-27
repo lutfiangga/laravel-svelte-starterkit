@@ -9,6 +9,7 @@
         name: string;
         users: number;
         permissions: string;
+        signup: string | null;
         editable: boolean;
     };
 
@@ -25,6 +26,7 @@
             { key: 'name', label: 'Nama', sortable: true },
             { key: 'permissions', label: 'Jumlah izin', numeric: true },
             { key: 'users', label: 'Dipakai pengguna', numeric: true },
+            { key: 'signup', label: 'Pendaftar baru' },
         ]}
     />
 </AdminLayout>

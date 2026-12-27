@@ -9,12 +9,15 @@
         title,
         heading,
         text,
+        art,
         children,
     }: {
         title: string;
         heading: string;
         /** One line under the heading. */
         text: string;
+        /** A drawing that must stay whole, in place of the usual one that runs off the edges. */
+        art?: { d: string; viewBox: string };
         children: Snippet;
     } = $props();
 </script>
@@ -31,10 +34,14 @@
         </div>
         <div class="art">
             <LightField />
-            <Tracks
-                viewBox="0 0 400 500"
-                d="M-30 440H120A70 70 0 0 0 190 370V230A70 70 0 0 1 330 230V270A62 62 0 0 1 206 270M330 230V-30M64 530V130A66 66 0 0 1 196 130V-30"
-            />
+            {#if art}
+                <Tracks {...art} whole />
+            {:else}
+                <Tracks
+                    viewBox="0 0 400 500"
+                    d="M-30 440H120A70 70 0 0 0 190 370V230A70 70 0 0 1 330 230V270A62 62 0 0 1 206 270M330 230V-30M64 530V130A66 66 0 0 1 196 130V-30"
+                />
+            {/if}
         </div>
     </div>
 </BaseLayout>
@@ -74,6 +81,15 @@
         :global(.back) {
             width: 100%;
             margin-top: 0.625rem;
+        }
+
+        :global(.other) {
+            margin-top: 1.25rem;
+            color: var(--ink-soft);
+        }
+
+        :global(.other a) {
+            color: var(--ink);
         }
 
         :global(.submit) {

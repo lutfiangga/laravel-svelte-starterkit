@@ -7,7 +7,9 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -39,14 +41,26 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
+        // Only verification links are signed. An old one leads to the page that sends a new one.
+        $exceptions->render(fn (InvalidSignatureException $exception): RedirectResponse => to_route('verification.notice')
+            ->withErrors(['form' => 'Link ini sudah tidak berlaku. Kirim link baru.']));
+
         $exceptions->respond(function (Response $response, Throwable $exception, Request $request): Response {
             $status = $response->getStatusCode();
 
-            return match (true) {
+            $page = match (true) {
                 $request->expectsJson() => $response,
-                $status === 419 => back()->withErrors(['form' => 'Halaman sudah kedaluwarsa. Kirim ulang formulirnya.']),
-                in_array($status, [403, 404], true), in_array($status, [500, 503], true) && ! config('app.debug') => Inertia::render('Error', ['status' => $status])->toResponse($request)->setStatusCode($status),
+                // Goes back to the form, so nothing that was typed is lost.
+                $status === 419 && $request->headers->has('referer') => back()->withErrors(['form' => 'Halaman sudah kedaluwarsa. Kirim ulang formulirnya.']),
+                $status >= 400 && ($status < 500 || ! config('app.debug')) => Inertia::render('Error', [
+                    'status' => $status,
+                    // An address without a route never reaches the middleware that shares it.
+                    'name' => config('app.name'),
+                ])->toResponse($request)->setStatusCode($status),
                 default => $response,
             };
+            $page->headers->add(array_intersect_key($response->headers->all(), ['retry-after' => true, 'allow' => true]));
+
+            return $page;
         });
     })->create();

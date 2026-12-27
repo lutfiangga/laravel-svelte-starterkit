@@ -72,7 +72,7 @@ class WafRuleRequest extends BaseRequest
         $addresses = [];
 
         foreach (Route::getRoutes()->getRoutesByName() as $name => $route) {
-            if (Str::is(['admin.*', 'home', 'contact*', 'login*', 'logout'], $name)) {
+            if (Str::is(['admin.*', 'home', 'contact*', 'login*', 'logout', 'register*', 'password.*', 'verification.*'], $name)) {
                 $addresses[] = '/'.ltrim((string) preg_replace('/\{\w+\??\}/', '01kdayzw3hq8v5n2m7r4t6x9bc', $route->uri()), '/');
             }
         }

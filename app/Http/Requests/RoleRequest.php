@@ -11,6 +11,7 @@ class RoleRequest extends BaseRequest
     {
         return [
             'name' => ['required', 'string', 'max:50', Rule::notIn([User::ADMIN_ROLE]), Rule::unique('roles')->ignore($this->route('role'))],
+            'is_default' => ['array'],
             'permissions' => ['array'],
             'permissions.*' => ['string', Rule::in($this->user()->getAssignablePermissions())],
         ];

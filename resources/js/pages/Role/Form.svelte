@@ -8,7 +8,7 @@
         item,
         modules,
     }: {
-        item: { id: string; name: string; permissions: string[] } | null;
+        item: { id: string; name: string; isDefault: boolean; permissions: string[] } | null;
         modules: {
             label: string;
             options: { value: string; label: string }[];
@@ -25,6 +25,15 @@
             required
             value={item?.name}
             error={errors.name}
+        />
+        <CheckGroup
+            legend="Pendaftar baru"
+            name="is_default"
+            options={[
+                { value: '1', label: 'Berikan peran ini otomatis' },
+            ]}
+            selected={item?.isDefault ? ['1'] : []}
+            error={errors.is_default}
         />
         {#each modules as module (module.label)}
             <CheckGroup

@@ -3,7 +3,7 @@
     import LightField from '@/components/LightField.svelte';
     import SiteHeader from '@/components/SiteHeader.svelte';
     import BaseLayout from '@/layouts/BaseLayout.svelte';
-    import { login } from '@/routes';
+    import { login, register } from '@/routes';
     import { dashboard } from '@/routes/admin';
 </script>
 
@@ -11,9 +11,14 @@
     <div class="screen" data-theme="dark">
         <LightField />
         <SiteHeader>
-            <Link class="button outline" href={page.props.auth.user ? dashboard() : login()}>
-                {page.props.auth.user ? 'Buka panel' : 'Masuk'}
-            </Link>
+            <nav aria-label="Akun">
+                {#if !page.props.auth.user}
+                    <Link class="button ghost" href={register()}>Daftar</Link>
+                {/if}
+                <Link class="button outline" href={page.props.auth.user ? dashboard() : login()}>
+                    {page.props.auth.user ? 'Buka panel' : 'Masuk'}
+                </Link>
+            </nav>
         </SiteHeader>
         <h1>Welcome</h1>
     </div>

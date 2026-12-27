@@ -5,13 +5,14 @@
     import FormField from '@/components/FormField.svelte';
     import Icon from '@/components/Icon.svelte';
     import LoginLayout from '@/layouts/LoginLayout.svelte';
-    import { home } from '@/routes';
+    import { home, register } from '@/routes';
+    import { request } from '@/routes/password';
 </script>
 
 <LoginLayout
     title="Masuk"
     heading="Masuk ke {page.props.name}"
-    text="Pakai email dan kata sandi akun panelmu."
+    text="Masuk pakai akun yang terdaftar."
 >
     <BaseForm form={store.form()} submitLabel="Masuk" captcha>
         {#snippet children(errors)}
@@ -31,20 +32,32 @@
                 required
                 error={errors.password}
             />
-            <label class="remember">
-                <input type="checkbox" name="remember" value="1" />
-                Tetap masuk di perangkat ini
-            </label>
+            <div class="options">
+                <label>
+                    <input type="checkbox" name="remember" value="1" />
+                    Tetap masuk
+                </label>
+                <Link href={request()}>Lupa kata sandi?</Link>
+            </div>
         {/snippet}
     </BaseForm>
     <Link class="button outline back" href={home()}>
         <Icon name="left" />
         Kembali
     </Link>
+    <p class="other">Belum punya akun? <Link href={register()}>Daftar</Link></p>
 </LoginLayout>
 
 <style>
-    .remember {
+    .options {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.25rem 1rem;
+    }
+
+    label {
         display: flex;
         align-items: center;
         gap: 0.55rem;

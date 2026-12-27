@@ -10,6 +10,33 @@
 | Warna mode gelap dan terang | mixin `dark` dan `light` di file yang sama                                |
 | Menu sidebar                | `menu` di `config/admin.php`                                              |
 
+## Ukuran huruf
+
+Tombol **Aa** di bilah atas mengatur ukuran huruf: empat pilihan siap pakai, atau 80 sampai 150 persen lewat slider dan isian angka. Pilihannya tersimpan di browser masing-masing, seperti tema.
+
+Supaya ikut berubah, tulis ukuran di SCSS dengan `rem`, bukan `px`.
+
+## Halaman error
+
+Semua error 4xx dan 5xx memakai `resources/js/pages/Error.svelte`. Tambah atau ubah kalimatnya di `texts`. Saat `APP_DEBUG=true`, error 5xx tetap menampilkan halaman debug Laravel.
+
+`public/error.html` dipakai kalau web server menjawab sendiri tanpa aplikasi, dan saat HP tidak ada koneksi. Kalau kalimatnya diubah, sesuaikan juga `public/sw.js`.
+
+## Pasang di HP
+
+Panel bisa dipasang ke layar utama. Di HP, popup-nya muncul sendiri setelah masuk; di laptop, pilih **Pasang aplikasi** di menu akun. Kalau ditutup, popup baru muncul lagi setelah 14 hari.
+
+| File                                           | Isi                                                                                |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `public/manifest.webmanifest`                  | Nama, warna, ikon, dan pintasan                                                    |
+| `public/images/app`                            | Ikon aplikasi. Ganti juga `favicon.svg`, `favicon.ico`, dan `apple-touch-icon.png` |
+| `resources/js/components/InstallPrompt.svelte` | Popup                                                                              |
+| `public/sw.js`                                 | Halaman saat tidak ada koneksi. Isi panel tidak disimpan di HP                     |
+
+Nama di manifest tidak ikut `APP_NAME`, jadi ganti keduanya. Fitur ini butuh HTTPS, kecuali di `localhost`.
+
+## Layout
+
 Halaman panel memakai `AdminLayout`, halaman masuk memakai `LoginLayout`.
 
 ![Mode terang](images/dashboard-terang.webp)

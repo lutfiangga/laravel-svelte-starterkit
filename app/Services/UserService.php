@@ -13,10 +13,16 @@ use Illuminate\Validation\ValidationException;
 class UserService extends BaseService
 {
     /**
-     * An empty password on the edit form means "keep the current one".
+     * An empty password on the edit form means "keep the current one". A new email must be verified, unless staff
+     * filled it in for someone else.
      */
     protected function beforeSave(BaseModel $record, array $data): array
     {
+        if (($data['email'] ?? $record->email) !== $record->email) {
+            $editor = auth()->user();
+            $record->email_verified_at = $editor && ! $record->is($editor) ? now() : null;
+        }
+
         return array_filter($data, fn (mixed $value, string $key): bool => $key !== 'password' || $value !== null, ARRAY_FILTER_USE_BOTH);
     }
 

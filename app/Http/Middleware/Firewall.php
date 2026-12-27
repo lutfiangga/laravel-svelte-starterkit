@@ -21,12 +21,12 @@ class Firewall
         }
 
         if ($this->firewall->isFlooding($request)) {
-            return response('Terlalu banyak permintaan. Coba lagi satu menit lagi.', 429, ['Content-Type' => 'text/plain; charset=UTF-8', 'Retry-After' => '60']);
+            abort(429, headers: ['Retry-After' => '60']);
         }
 
         if ($this->firewall->refuses($request)) {
-            // Plain on purpose: attackers get nothing to learn from and it costs almost nothing to send.
-            return response('Permintaan ditolak.', 403, ['Content-Type' => 'text/plain; charset=UTF-8']);
+            // The same page as any other 403, so attackers cannot tell that a firewall answered.
+            abort(403);
         }
 
         return $next($request);

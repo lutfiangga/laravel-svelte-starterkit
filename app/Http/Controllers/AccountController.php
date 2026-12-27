@@ -31,8 +31,14 @@ class AccountController extends Controller
 
     public function update(AccountRequest $request, UserService $users): RedirectResponse
     {
-        $users->update($request->user(), $request->payload());
+        $user = $users->update($request->user(), $request->payload());
 
-        return $this->success('Akunmu diperbarui.');
+        if (! $user->wasChanged('email')) {
+            return $this->success('Akunmu diperbarui.');
+        }
+
+        $user->sendEmailVerificationNotification();
+
+        return $this->success('Akunmu diperbarui. Buka link yang kami kirim ke email barumu.');
     }
 }

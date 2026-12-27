@@ -3,9 +3,20 @@
 ## Login
 
 - Percobaan masuk dibatasi per akun, per IP, dan gabungan keduanya.
-- Pesan dan waktu jawaban sama untuk email yang terdaftar maupun tidak.
+- Halaman masuk dan lupa kata sandi menjawab sama untuk email yang terdaftar maupun tidak. Halaman daftar memang memberi tahu kalau email sudah dipakai.
 - Di produksi, kata sandi minimal 12 karakter dengan huruf besar, huruf kecil, angka, dan simbol, serta belum pernah bocor.
 - Mengganti kata sandi mengeluarkan semua perangkat lain.
+
+### Daftar, lupa kata sandi, dan verifikasi email
+
+| Halaman                   | Catatan                                                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `/register`               | Terbuka untuk umum. Akun baru mendapat peran yang ditandai **Pendaftar baru** di menu Peran (paling banyak satu). Kalau tidak ada, akun itu tidak punya izin apa pun. Siapa saja bisa mendaftar, jadi beri peran itu izin seperlunya. Untuk menutupnya, hapus rute `register` dan `register.store` serta link-nya di `Login.svelte` dan `Welcome.svelte` |
+| `/forgot-password`        | Link berlaku 60 menit dan sekali pakai. Login dua langkah tetap diminta sesudahnya                                             |
+| `/verify-email`           | Panel tertutup sampai email terverifikasi, juga setelah kamu mengganti email sendiri. Akun buatan admin langsung terverifikasi |
+| `/confirm-password`       | Muncul di rute yang memakai middleware `password.confirm`. Belum ada rute yang memakainya                                      |
+
+Semuanya mengirim email, jadi isi `MAIL_*` di `.env`. Bawaannya `MAIL_MAILER=log`: email hanya ditulis ke `storage/logs`. Teks emailnya ada di `configureMails()` di `AppServiceProvider`. Kalau email tidak bisa dikirim dan kamu terkunci, jalankan `php artisan user:rescue email`.
 
 ### Login dua langkah
 

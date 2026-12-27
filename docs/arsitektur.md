@@ -57,7 +57,7 @@ Hubungan antarkelas ditemukan dari namanya. `ProductController` memakai `Product
 
 ## Enkripsi
 
-`EncryptionService` mengenkripsi dengan `APP_CIPHER` dan menandatangani dengan HMAC-SHA256. Kuncinya berasal dari `APP_SECRET`.
+`EncryptionService` mengenkripsi dengan `APP_CIPHER` (GCM atau CBC) dan menolak data yang sudah diubah orang. Kuncinya berasal dari `APP_SECRET`.
 
 ```php
 use App\Services\EncryptionService;

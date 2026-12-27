@@ -21,6 +21,7 @@ Template dasar untuk membangun aplikasi web dengan panel admin. Login, hak akses
 
 **Keamanan**
 
+- Daftar, lupa kata sandi, verifikasi email, dan konfirmasi kata sandi
 - Login dua langkah dengan aplikasi authenticator dan kode cadangan
 - Peran dan izin per aksi
 - Firewall aplikasi dengan aturan yang bisa diubah dari panel, dan blokir IP otomatis

@@ -18,9 +18,10 @@
 <style>
     header {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 1rem;
+        gap: 0.5rem 1rem;
         width: 100%;
         min-height: 4rem;
         padding: 0.75rem var(--gutter);

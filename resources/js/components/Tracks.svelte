@@ -4,10 +4,13 @@
     let {
         d,
         viewBox,
+        whole = false,
     }: {
         /** One path drawn as five parallel lines, with light running along every stroke. */
         d: string;
         viewBox: string;
+        /** Fit the whole drawing instead of filling the space. */
+        whole?: boolean;
     } = $props();
 
     const id = $props.id();
@@ -56,7 +59,11 @@
     {/each}
 {/snippet}
 
-<svg {viewBox} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<svg
+    {viewBox}
+    preserveAspectRatio="xMidYMid {whole ? 'meet' : 'slice'}"
+    aria-hidden="true"
+>
     {@render mask('lines', lines)}
     {@render mask('lights', lights)}
     <g mask="url(#{id}-lines)">

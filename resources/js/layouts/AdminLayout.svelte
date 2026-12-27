@@ -1,8 +1,10 @@
 <script lang="ts">
     import { Link, page } from '@inertiajs/svelte';
     import type { Snippet } from 'svelte';
+    import FontSize from '@/components/FontSize.svelte';
     import GlobalSearch from '@/components/GlobalSearch.svelte';
     import Icon from '@/components/Icon.svelte';
+    import InstallPrompt from '@/components/InstallPrompt.svelte';
     import Sidebar from '@/components/Sidebar.svelte';
     import BaseLayout from '@/layouts/BaseLayout.svelte';
     import { findCurrent } from '@/lib/menu';
@@ -83,6 +85,7 @@
                     {/if}
                 </nav>
                 <GlobalSearch />
+                <FontSize />
                 <button
                     class="button ghost square"
                     type="button"
@@ -108,6 +111,7 @@
             {@render children()}
         </div>
     </BaseLayout>
+    <InstallPrompt />
 </div>
 
 <style lang="scss">
@@ -164,6 +168,7 @@
         flex: 1;
         align-items: center;
         min-width: 0;
+        overflow: hidden;
         color: var(--ink-soft);
         white-space: nowrap;
 

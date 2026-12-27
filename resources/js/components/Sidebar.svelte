@@ -9,6 +9,7 @@
     import Icon from '@/components/Icon.svelte';
     import Logo from '@/components/Logo.svelte';
     import Menu from '@/components/Menu.svelte';
+    import { install } from '@/lib/install.svelte';
     import { isCurrent } from '@/lib/menu';
     import { home, logout } from '@/routes';
     import { edit } from '@/routes/admin/account';
@@ -136,6 +137,11 @@
             <Icon name="sorted" />
         {/snippet}
         <Link href={edit()} onclick={close}><Icon name="user" /> Akun saya</Link>
+        {#if install.possible}
+            <button type="button" onclick={install.ask}>
+                <Icon name="download" /> Pasang aplikasi
+            </button>
+        {/if}
         <hr />
         <button type="button" onclick={() => confirmLogout.open()}>
             <Icon name="logout" /> Keluar
@@ -158,7 +164,7 @@
         position: fixed;
         inset: 0 auto 0 0;
         flex-direction: column;
-        width: 17rem;
+        width: min(17rem, 88vw);
         height: 100dvh;
         margin: 0;
         padding: 0.75rem;

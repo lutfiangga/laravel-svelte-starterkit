@@ -241,6 +241,7 @@
         button {
             position: relative;
             display: grid;
+            grid-template-columns: minmax(0, 1fr);
             gap: 0.2rem;
             align-content: start;
             padding: 0.95rem clamp(0.85rem, 2vw, 1.25rem);
@@ -248,6 +249,7 @@
             background: var(--canvas);
             color: var(--ink-soft);
             text-align: left;
+            overflow-wrap: anywhere;
             cursor: pointer;
 
             &:last-child:nth-child(odd) {

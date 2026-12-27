@@ -41,12 +41,13 @@ Aplikasi terbuka di <http://localhost:8000>, panelnya di `/app`. Akun contoh ada
 | `APP_NAME`                               | Nama yang tampil di seluruh aplikasi                                                                                                                                 |
 | `APP_URL`                                | Alamat aplikasi. Di produksi, permintaan dengan domain lain ditolak                                                                                                  |
 | `APP_SECRET`                             | Kunci untuk mengenkripsi data. Isinya bebas, sebaiknya acak dan panjang. **Cadangkan**, karena data terenkripsi tidak bisa dibaca lagi kalau ini hilang atau diganti |
-| `APP_CIPHER`                             | `AES-256-CBC` atau `AES-128-CBC`                                                                                                                                     |
+| `APP_CIPHER`                             | `AES-256-GCM` atau `AES-256-CBC`, bebas. Kalau diganti, data terenkripsi yang lama tidak bisa dibaca lagi                                                            |
 | `TWO_FACTOR_REQUIRED`                    | `true` mewajibkan login dua langkah untuk semua pengguna                                                                                                             |
 | `FIREWALL_ENABLED`                       | `false` mematikan firewall sementara, misalnya saat kamu terkunci                                                                                                    |
 | `TRUSTED_PROXIES`                        | Rentang IP Cloudflare atau proxy lain, dipisah koma                                                                                                                  |
 | `CAPTCHA_DRIVER`                         | `turnstile` atau `recaptcha` (v2, kotak centang)                                                                                                                     |
 | `CAPTCHA_SITE_KEY`, `CAPTCHA_SECRET_KEY` | Captcha aktif hanya kalau keduanya terisi                                                                                                                            |
+| `MAIL_*`                                 | Server email, untuk verifikasi email dan lupa kata sandi. Bawaannya hanya menulis ke log                                                                             |
 | `CACHE_LIMITER`                          | Biarkan `database`, supaya batas percobaan login dihitung tepat                                                                                                      |
 
 ## Perintah sehari-hari
@@ -56,7 +57,7 @@ Aplikasi terbuka di <http://localhost:8000>, panelnya di `/app`. Akun contoh ada
 | `composer run dev`                         | Menjalankan server dan Vite                                      |
 | `php artisan make:crud NamaModul`          | Membuat file modul baru                                          |
 | `php artisan make:admin`                   | Membuat akun admin                                               |
-| `php artisan user:rescue email`            | Mengganti kata sandi dan mematikan login dua langkah sebuah akun |
+| `php artisan user:rescue email`            | Mengganti kata sandi, mematikan login dua langkah, dan memverifikasi email sebuah akun |
 | `php artisan firewall:unblock ip`          | Membuka blokir IP                                                |
 | `php artisan db:seed --class=AccessSeeder` | Mendaftarkan izin baru dari `config/admin.php`                   |
 | `php artisan migrate:fresh --seed`         | Mengulang database dari nol. **Semua data hilang**               |

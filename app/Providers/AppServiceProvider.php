@@ -6,11 +6,14 @@ use App\Models\User;
 use App\Services\FirewallService;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -41,6 +44,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureLogsMacro();
         $this->configureFormLimiter();
         $this->configureCrudRoutes();
+        $this->configureMails();
 
         TrustProxies::at(config('firewall.trusted_proxies'));
 
@@ -144,11 +148,11 @@ class AppServiceProvider extends ServiceProvider
             ->by((string) $request->user()?->getAuthIdentifier())
             ->response($this->tooMany('Terlalu banyak percobaan. Coba lagi 15 menit lagi.')));
 
-        // Public forms with an upload: without this, one visitor could fill the disk over a day.
+        // Public forms that store a file or send an email: without this, one visitor could fill the disk or other people's inboxes.
         RateLimiter::for('contact', fn (Request $request): Limit => $request->user()
             ? Limit::none()
             : Limit::perHour(20)->by(FirewallService::visitor((string) $request->ip()))
-                ->response($this->tooMany('Terlalu banyak pesan dari jaringan ini. Coba lagi satu jam lagi.')));
+                ->response($this->tooMany('Terlalu banyak kiriman dari jaringan ini. Coba lagi satu jam lagi.')));
     }
 
     /**
@@ -161,6 +165,30 @@ class AppServiceProvider extends ServiceProvider
         return fn (Request $request, array $headers): Response => $request->expectsJson()
             ? response()->json(['message' => $message], 429, $headers)
             : back()->withErrors(['form' => $message]);
+    }
+
+    /**
+     * Laravel's own emails, in our words.
+     */
+    protected function configureMails(): void
+    {
+        ResetPassword::toMailUsing(fn (User $user, string $token): MailMessage => (new MailMessage)
+            ->subject('Ganti kata sandi')
+            ->markdown('mail.link', [
+                'text' => 'Ada permintaan untuk mengganti kata sandi akunmu. Link ini berlaku '.config('auth.passwords.users.expire').' menit.',
+                'button' => 'Ganti kata sandi',
+                'url' => route('password.reset', ['token' => $token, 'email' => $user->email]),
+                'ignore' => 'Kalau bukan kamu yang meminta, abaikan email ini. Kata sandimu tidak berubah.',
+            ]));
+
+        VerifyEmail::toMailUsing(fn (User $user, string $url): MailMessage => (new MailMessage)
+            ->subject('Verifikasi email')
+            ->markdown('mail.link', [
+                'text' => 'Klik tombol di bawah untuk memastikan email ini milikmu.',
+                'button' => 'Verifikasi email',
+                'url' => $url,
+                'ignore' => 'Kalau kamu tidak membuat akun, abaikan email ini.',
+            ]));
     }
 
     /**

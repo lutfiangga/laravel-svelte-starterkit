@@ -8,7 +8,7 @@ use RuntimeException;
 use SensitiveParameter;
 
 /**
- * Encrypts with APP_CIPHER and signs with HMAC-SHA256, both keyed by APP_SECRET.
+ * Encrypts with APP_CIPHER, keyed by APP_SECRET. A changed value is refused: GCM checks that itself, CBC gets an HMAC.
  */
 class EncryptionService
 {
@@ -19,11 +19,10 @@ class EncryptionService
         $cipher = strtolower((string) config('app.secret_cipher'));
         $secret = (string) config('app.secret');
 
-        // GCM ciphers are left out because Laravel does not add an HMAC to them.
-        $keyLength = ['aes-128-cbc' => 16, 'aes-256-cbc' => 32][$cipher] ?? null;
+        $keyLength = ['aes-128-cbc' => 16, 'aes-256-cbc' => 32, 'aes-128-gcm' => 16, 'aes-256-gcm' => 32][$cipher] ?? null;
 
         if ($secret === '' || $keyLength === null) {
-            throw new RuntimeException('APP_SECRET is empty or APP_CIPHER is not AES-128-CBC or AES-256-CBC.');
+            throw new RuntimeException('APP_SECRET is empty or APP_CIPHER is not AES-256-GCM, AES-256-CBC, AES-128-GCM or AES-128-CBC.');
         }
 
         // APP_SECRET may be any text; HKDF turns it into a key of the exact length the cipher needs.

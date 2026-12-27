@@ -1,5 +1,17 @@
 Options -Indexes
 
+ErrorDocument 400 /error.html
+ErrorDocument 403 /error.html
+ErrorDocument 404 /error.html
+ErrorDocument 405 /error.html
+ErrorDocument 408 /error.html
+ErrorDocument 413 /error.html
+ErrorDocument 414 /error.html
+ErrorDocument 500 /error.html
+ErrorDocument 502 /error.html
+ErrorDocument 503 /error.html
+ErrorDocument 504 /error.html
+
 # Hidden files such as .env or .git are never public; .well-known is needed for SSL (AutoSSL).
 <IfModule mod_rewrite.c>
     RewriteEngine On
@@ -17,6 +29,10 @@ Options -Indexes
     <If "%{REQUEST_URI} =~ m#^/build/assets/#">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </If>
+</IfModule>
+
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
 </IfModule>
 
 <IfModule mod_deflate.c>

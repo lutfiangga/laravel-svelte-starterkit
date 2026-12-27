@@ -35,6 +35,7 @@ Artisan::command('make:admin', function () {
         'password' => password('Kata sandi', required: true, validate: $check('password', [Password::default()])),
     ]);
     $user->assignRole(User::ADMIN_ROLE);
+    $user->markEmailAsVerified();
 
     $this->info("Admin {$user->email} siap. Masuk lewat ".route('login'));
 })->purpose('Create an admin account; the password is typed hidden and never logged');
@@ -43,6 +44,7 @@ Artisan::command('user:rescue {email}', function (TwoFactorService $twoFactor, s
     $user = User::query()->where('email', $email)->firstOrFail();
     $user->update(['password' => password('Kata sandi baru', required: true, validate: fn (string $value) => Validator::make(['password' => $value], ['password' => [Password::default()]])->errors()->first('password') ?: null)]);
     $twoFactor->disable($user);
+    $user->markEmailAsVerified();
 
     $this->info("Kata sandi {$user->email} diganti dan login dua langkahnya dimatikan.");
 })->purpose('Let someone back in who lost their password, phone and backup codes, such as the only admin');

@@ -46,6 +46,7 @@ class RoleController extends Controller implements HasMiddleware
                     'id' => $role->id,
                     'name' => $role->name,
                     'users' => $role->users_count,
+                    'signup' => $role->is_default ? 'Otomatis' : null,
                     'permissions' => $role->name === User::ADMIN_ROLE ? 'Semua' : (string) $role->permissions->count(),
                     'editable' => $this->mayManage($request, $role),
                 ])),
@@ -67,7 +68,7 @@ class RoleController extends Controller implements HasMiddleware
     public function store(RoleRequest $request): RedirectResponse
     {
         DB::transaction(function () use ($request): void {
-            $role = new Role(['name' => $request->validated('name')]);
+            $role = new Role(['name' => $request->validated('name'), 'is_default' => $request->filled('is_default')]);
             $role->save();
             $role->syncPermissions($request->validated('permissions', []));
             Activity::record('created', $role);
@@ -83,7 +84,7 @@ class RoleController extends Controller implements HasMiddleware
         abort_unless($this->mayManage($request, $role), 403);
 
         return Inertia::render('Role/Form', [
-            'item' => ['id' => $role->id, 'name' => $role->name, 'permissions' => $role->permissions->pluck('name')],
+            'item' => ['id' => $role->id, 'name' => $role->name, 'isDefault' => $role->is_default, 'permissions' => $role->permissions->pluck('name')],
             'modules' => $this->modules($request),
         ]);
     }
@@ -93,9 +94,9 @@ class RoleController extends Controller implements HasMiddleware
         abort_unless($this->mayManage($request, $role), 403);
 
         DB::transaction(function () use ($request, $role): void {
-            $role->update(['name' => $request->validated('name')]);
+            $role->update(['name' => $request->validated('name'), 'is_default' => $request->filled('is_default')]);
             $role->syncPermissions($request->validated('permissions', []));
-            Activity::record('updated', $role, ['permissions']);
+            Activity::record('updated', $role, $role->wasChanged('is_default') ? ['permissions', 'is_default'] : ['permissions']);
         });
 
         $this->success('Peran diperbarui.');

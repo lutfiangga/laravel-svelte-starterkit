@@ -12,6 +12,12 @@ export function toggleTheme(): void {
     const apply = () => {
         root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
         localStorage.setItem('theme', root.dataset.theme);
+        document
+            .querySelector('meta[name=theme-color]')
+            ?.setAttribute(
+                'content',
+                getComputedStyle(root).getPropertyValue('--canvas'),
+            );
     };
 
     if (
