@@ -57,3 +57,11 @@ it('shows where a listed address attacked from', function () {
 
     $this->get("/app/firewall-rules/{$rule->id}")->assertInertia(fn (AssertableInertia $page) => $page->where('seen.city', 'Yogyakarta'));
 });
+
+it('maps the attacks above the list, and names those of one place when asked', function () {
+    FirewallEvent::factory(2)->create(['ip' => '203.0.113.7', 'country' => 'ID', 'region' => 'Jakarta', 'city' => 'Jakarta', 'latitude' => -6.2114, 'longitude' => 106.8446]);
+
+    $this->get('/app/firewall-events?latitude=-6.2114&longitude=106.8446')->assertInertia(fn (AssertableInertia $page) => $page
+        ->has('places', 1)->where('places.0.total', 2)->missing('attackers')
+        ->reloadOnly('attackers', fn (AssertableInertia $page) => $page->has('attackers', 2)->where('attackers.0.ip', '203.0.113.7')));
+});

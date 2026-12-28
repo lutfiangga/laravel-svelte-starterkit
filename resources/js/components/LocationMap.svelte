@@ -160,7 +160,7 @@
 
                     circle.hidden = true;
                     opened = `${spot.name}: ${dots.length < (spot.total ?? 0) ? `${number(dots.length)} terbaru dari ${number(spot.total ?? 0)}` : number(dots.length)} serangan`;
-                    map.easeTo({ center: at, zoom: Math.max(map.getZoom(), 8) });
+                    map.easeTo({ center: at, zoom: Math.max(map.getZoom(), 8), duration: 800 });
                     markers[0].getElement().focus({ preventScroll: true });
 
                     close = () => {
@@ -174,7 +174,7 @@
 
                 back = () => {
                     close();
-                    map.fitBounds(bounds, fitBoundsOptions);
+                    map.fitBounds(bounds, { ...fitBoundsOptions, duration: 800 });
                 };
 
                 // The largest first, so the small ones stay on top.

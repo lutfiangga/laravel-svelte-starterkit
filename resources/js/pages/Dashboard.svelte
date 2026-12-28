@@ -1,19 +1,19 @@
 <script lang="ts">
-    import { Link, page, router } from '@inertiajs/svelte';
+    import { Link, page } from '@inertiajs/svelte';
     import AreaChart from '@/components/AreaChart.svelte';
-    import LocationMap from '@/components/LocationMap.svelte';
+    import AttackMap from '@/components/AttackMap.svelte';
     import AdminLayout from '@/layouts/AdminLayout.svelte';
-    import { countryName, dateTime, number, placeName, rupiah } from '@/lib/format';
+    import { countryName, dateTime, number, rupiah } from '@/lib/format';
     import { orderTones } from '@/lib/tones';
     import { dashboard } from '@/routes/admin';
     import {
         index as messagesIndex,
         show as showMessage,
     } from '@/routes/admin/contact-messages';
-    import { index as attacksIndex, show as showAttack } from '@/routes/admin/firewall-events';
+    import { index as attacksIndex } from '@/routes/admin/firewall-events';
     import { index as blockedIndex } from '@/routes/admin/firewall-rules';
     import { index as ordersIndex, show as showOrder } from '@/routes/admin/orders';
-    import type { Place } from '@/types';
+    import type { AttackPlace } from '@/types';
 
     type Metric = {
         key: string;
@@ -57,9 +57,7 @@
               }[]
             | null;
         attacks: Record<string, number> | null;
-        places:
-            | (Place & { latitude: number; longitude: number; total: number })[]
-            | null;
+        places: AttackPlace[] | null;
         /** Without a country: never attacked, or nobody said where from. */
         blocked: { country: string | null; total: number }[] | null;
     } = $props();
@@ -72,40 +70,6 @@
     const mostBlocked = $derived(
         Math.max(...(blocked ?? []).map(({ total }) => total), 1),
     );
-    const spots = $derived(
-        places?.map((place) => ({ ...place, name: placeName(place) })),
-    );
-
-    type Attack = {
-        id: string;
-        ip: string;
-        reason: string;
-        method: string;
-        path: string;
-        device: string;
-        created_at: string;
-    };
-
-    const attacksFrom = ({ latitude, longitude }: { latitude: number; longitude: number }) =>
-        new Promise<Attack[]>((resolve) =>
-            router.reload({
-                only: ['attackers'],
-                data: { latitude, longitude },
-                preserveUrl: true,
-                onSuccess: ({ props }) => resolve(props.attackers as Attack[]),
-                onFinish: () => resolve([]),
-            }),
-        ).then((attacks) =>
-            attacks.map((attack) => ({
-                title: `${attack.reason}, ${attack.ip}`,
-                rows: [
-                    { label: 'Perangkat', value: attack.device || 'Tidak diketahui' },
-                    { label: 'Permintaan', value: `${attack.method} ${attack.path}` },
-                    { label: 'Waktu', value: dateTime(attack.created_at) },
-                ],
-                url: showAttack.url(attack.id),
-            })),
-        );
 
     const write = (of: Metric) => (of.money ? rupiah : number);
 
@@ -217,15 +181,15 @@
                 {/each}
             </section>
         {/if}
-        {#if spots}
+        {#if places}
             <section class="card list wide">
                 <header>
                     <h2>Asal penyerang</h2>
                     <Link href={attacksIndex()}>Lihat semua</Link>
                 </header>
-                {#if spots.length}
+                {#if places.length}
                     <div class="places">
-                        <LocationMap {spots} label="asal penyerang" inside={attacksFrom} />
+                        <AttackMap {places} />
                     </div>
                 {:else}
                     <p>

@@ -72,3 +72,6 @@ export type Place = {
 
 /** What IpLocationService found; comes a moment after the page. */
 export type IpLookup = { found: (Place & { network: string | null }) | null };
+
+/** One circle on the map of attackers, see DashboardService::attackPlaces(). */
+export type AttackPlace = Place & { latitude: number; longitude: number; total: number };

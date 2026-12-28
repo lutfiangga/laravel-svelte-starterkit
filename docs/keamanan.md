@@ -46,7 +46,7 @@ Dipasang sendiri oleh tiap pengguna di **Akun saya**, atau diwajibkan dengan `TW
 
 Klik sebuah serangan, atau sebuah IP di Daftar hitam IP, untuk melihat perkiraan lokasinya di peta dan nama jaringannya. Lokasi serangan dari Cloudflare kalau **Add visitor location headers** menyala, lihat [Deploy](deploy-cpanel.md#kalau-memakai-cloudflare). Selain itu, server menanyakan IP itu ke [ipwho.is](https://ipwho.is) saat detailnya dibuka, lalu mengingat jawabannya paling lama sehari. Nama jaringan selalu dari ipwho.is. Ini perkiraan kota, bukan posisi orangnya.
 
-Dashboard menampilkan peta asal semua serangan dan jumlah IP yang sedang diblokir per negara. Keduanya hanya memakai lokasi dari Cloudflare, jadi tanpa **Add visitor location headers** petanya kosong dan negaranya "Tidak diketahui".
+Dashboard dan halaman Serangan menampilkan peta asal semua serangan. Dashboard juga menampilkan jumlah IP yang sedang diblokir per negara. Keduanya hanya memakai lokasi dari Cloudflare, jadi tanpa **Add visitor location headers** petanya kosong dan negaranya "Tidak diketahui".
 
 Batas bawaannya ada di `config/firewall.php`: 300 permintaan per menit per IP, dan blokir 60 menit setelah 10 kali gagal masuk beruntun dalam 10 menit.
 
