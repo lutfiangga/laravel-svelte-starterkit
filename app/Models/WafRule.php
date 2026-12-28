@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 /**
  * What the firewall refuses, whoever sends it. FirewallRule is about who: IP addresses.
  */
-#[Fillable(['name', 'target', 'type', 'pattern', 'status'])]
+#[Fillable(['name', 'target', 'type', 'pattern', 'action', 'status'])]
 class WafRule extends BaseModel
 {
     /** @use HasFactory<WafRuleFactory> */
@@ -20,11 +20,14 @@ class WafRule extends BaseModel
 
     public const array TYPES = ['contains' => 'Mengandung teks', 'regex' => 'Cocok dengan regex'];
 
+    /** What happens to the IP address; the request itself is always refused. */
+    public const array ACTIONS = ['block' => 'Blokir IP sementara', 'ban' => 'Blokir IP seterusnya', 'refuse' => 'Tolak saja'];
+
     public const array STATUSES = ['active' => 'Aktif', 'inactive' => 'Nonaktif'];
 
     protected array $searchable = ['name', 'pattern'];
 
-    protected array $filterable = ['status', 'target', 'type'];
+    protected array $filterable = ['status', 'action', 'target', 'type'];
 
     protected array $sortable = ['name', 'target', 'type', 'status'];
 

@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\Activity;
 use App\Models\FirewallEvent;
 use App\Models\User;
+use App\Services\ActivityService;
 use Illuminate\Support\Facades\RateLimiter;
 
 it('signs in with the right password and starts a new session', function () {
@@ -14,7 +14,7 @@ it('signs in with the right password and starts a new session', function () {
 
     $this->assertAuthenticatedAs($user);
     expect(session()->getId())->not->toBe($sessionId)
-        ->and(Activity::sole()->action)->toBe('login');
+        ->and(app(ActivityService::class)->entries()->sole()['action'])->toBe('login');
 });
 
 it('gives the same answer for a wrong password and an unknown email', function (string $email) {
@@ -74,4 +74,13 @@ it('counts a failed attempt for the address and the account', function () {
 
     expect(RateLimiter::attempts('login-ip:127.0.0.1'))->toBe(1)
         ->and(RateLimiter::attempts('login-email:ada@example.com'))->toBe(1);
+});
+
+it('remembers a device for 30 days, not longer', function () {
+    $user = User::factory()->create();
+
+    $cookie = $this->post('/login', ['email' => $user->email, 'password' => 'password', 'remember' => '1'])
+        ->getCookie(auth()->guard('web')->getRecallerName());
+
+    expect($cookie->getExpiresTime())->toEqualWithDelta(now()->addDays(30)->getTimestamp(), 60);
 });

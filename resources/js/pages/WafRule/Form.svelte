@@ -7,6 +7,7 @@
         item,
         targets,
         types,
+        actions,
         statuses,
     }: {
         item: {
@@ -15,10 +16,12 @@
             target: string;
             type: string;
             pattern: string;
+            action: string;
             status: string;
         } | null;
         targets: Record<string, string>;
         types: Record<string, string>;
+        actions: Record<string, string>;
         statuses: Record<string, string>;
     } = $props();
 </script>
@@ -61,6 +64,15 @@
             required
             value={item?.pattern}
             error={errors.pattern}
+        />
+        <FormField
+            label="Tindakan"
+            name="action"
+            options={actions}
+            hint="Permintaannya selalu ditolak. Kalau IP-nya diblokir, ia masuk ke Daftar hitam IP dengan sendirinya."
+            required
+            value={item?.action ?? 'block'}
+            error={errors.action}
         />
         <FormField
             label="Status"

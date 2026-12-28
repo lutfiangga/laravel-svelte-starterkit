@@ -287,3 +287,19 @@ kbd {
         transform: rotate(-120deg) scale(0.3);
     }
 }
+
+// iOS 15 and 16 do not know popovers; see lib/popoverFallback.ts. ":where" lets the component styles win.
+@supports not selector(:popover-open) {
+    :where([popover]) {
+        z-index: 100;
+    }
+
+    :where([popover]:not(.popover-open)) {
+        display: none;
+    }
+
+    // Stands in for ::backdrop.
+    aside.popover-open {
+        box-shadow: 0 0 0 100vmax rgb(0 0 0 / 55%);
+    }
+}

@@ -72,11 +72,13 @@ Di **Cron Jobs**, setiap menit:
 
 Kalau `php` di hosting bukan versi 8.4, tulis lokasi lengkapnya, misalnya `/opt/cpanel/ea-php84/root/usr/bin/php`.
 
-Tanpa cron, data serangan dan aktivitas lama tidak pernah dibersihkan dan file cache terus bertambah.
+Tanpa cron, data serangan lama tidak pernah dibersihkan dan file cache terus bertambah.
 
 ## Kalau memakai Cloudflare
 
-Isi `TRUSTED_PROXIES` dengan [rentang IP Cloudflare](https://www.cloudflare.com/ips/), dipisah koma. Tanpa itu semua pengunjung terlihat sebagai satu IP, dan satu penyerang bisa membuat semuanya terblokir.
+Tidak perlu diatur. IP asli pengunjung dibaca otomatis dari Cloudflare; rentang alamatnya ada di `config/firewall.php`. Cek di form **Daftar hitam IP**: "IP kamu sekarang" harus sama dengan IP internetmu.
+
+Supaya lokasi muncul di detail serangan, pilih domainnya di Cloudflare, buka **Rules > Settings > Managed Transforms**, lalu nyalakan **Add visitor location headers**.
 
 ## Memperbarui
 

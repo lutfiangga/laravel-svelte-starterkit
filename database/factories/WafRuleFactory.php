@@ -22,6 +22,7 @@ class WafRuleFactory extends Factory
             'target' => 'address',
             'type' => 'contains',
             'pattern' => fake()->unique()->bothify('/jebakan-####??'),
+            'action' => 'block',
             'status' => 'active',
         ];
     }

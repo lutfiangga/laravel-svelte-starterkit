@@ -22,11 +22,11 @@ it('mails a link that opens the form and changes the password once', function ()
     $this->get($url)->assertOk();
 
     $token = basename((string) parse_url($url, PHP_URL_PATH));
-    $input = ['token' => $token, 'email' => $user->email, 'password' => 'kata-sandi-baru', 'password_confirmation' => 'kata-sandi-baru'];
+    $input = ['token' => $token, 'email' => $user->email, 'password' => 'Kata-sandi-baru1', 'password_confirmation' => 'Kata-sandi-baru1'];
     $this->post('/reset-password', $input)->assertRedirect('/login');
 
     $this->assertGuest();
-    expect(Hash::check('kata-sandi-baru', $user->refresh()->password))->toBeTrue();
+    expect(Hash::check('Kata-sandi-baru1', $user->refresh()->password))->toBeTrue();
     $this->post('/reset-password', $input)->assertSessionHasErrors('email');
 });
 
@@ -51,7 +51,7 @@ it('answers the same for an unknown email and mails nobody', function () {
 it('refuses a wrong token, an expired token and the token of someone else', function (Closure $input) {
     $user = User::factory()->create();
 
-    $this->post('/reset-password', [...$input($user), 'password' => 'kata-sandi-baru', 'password_confirmation' => 'kata-sandi-baru'])
+    $this->post('/reset-password', [...$input($user), 'password' => 'Kata-sandi-baru1', 'password_confirmation' => 'Kata-sandi-baru1'])
         ->assertSessionHasErrors(['email' => 'Link ini sudah tidak berlaku. Minta link baru lewat Lupa kata sandi.']);
 
     expect(Hash::check('password', $user->refresh()->password))->toBeTrue();

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ChecksPassword;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Validation\Rule;
@@ -9,6 +10,8 @@ use Illuminate\Validation\Rules\Password;
 
 class UserRequest extends BaseRequest
 {
+    use ChecksPassword;
+
     public function rules(): array
     {
         // Your own email and password change on the account page, which asks for the current password first.
@@ -42,7 +45,7 @@ class UserRequest extends BaseRequest
             'password.prohibited' => 'Ganti kata sandimu sendiri lewat Akun saya.',
             'email.unique' => 'Email ini sudah dipakai, termasuk oleh pengguna yang terhapus.',
             'password.required' => 'Isi kata sandi awal.',
-            'password.min' => 'Kata sandi minimal :min karakter.',
+            ...$this->passwordMessages(),
             'roles.*.in' => 'Kamu tidak bisa memberikan peran ini.',
         ];
     }

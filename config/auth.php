@@ -41,6 +41,8 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            // Minutes that "Ingat saya" lasts: 30 days. Laravel's own 400 days would skip two-step login for over a year.
+            'remember' => 60 * 24 * 30,
         ],
     ],
 

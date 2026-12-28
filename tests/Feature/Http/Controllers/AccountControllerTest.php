@@ -13,7 +13,7 @@ it('needs the current password to change the email or password', function (array
     expect($user->refresh()->name)->not->toBe('Baru');
 })->with([
     'email' => [['email' => 'baru@example.com']],
-    'password' => [['password' => 'kata-sandi-baru', 'password_confirmation' => 'kata-sandi-baru']],
+    'password' => [['password' => 'Kata-sandi-baru1', 'password_confirmation' => 'Kata-sandi-baru1']],
 ]);
 
 it('stays signed in here after changing the password', function () {
@@ -21,10 +21,10 @@ it('stays signed in here after changing the password', function () {
     $this->post('/login', ['email' => $user->email, 'password' => 'password']);
     $this->get('/app/account')->assertOk();
 
-    $this->put('/app/account', ['name' => $user->name, 'email' => $user->email, 'password' => 'kata-sandi-baru', 'password_confirmation' => 'kata-sandi-baru', 'current_password' => 'password'])
+    $this->put('/app/account', ['name' => $user->name, 'email' => $user->email, 'password' => 'Kata-sandi-baru1', 'password_confirmation' => 'Kata-sandi-baru1', 'current_password' => 'password'])
         ->assertSessionHasNoErrors();
 
-    expect(Hash::check('kata-sandi-baru', $user->refresh()->password))->toBeTrue();
+    expect(Hash::check('Kata-sandi-baru1', $user->refresh()->password))->toBeTrue();
     app('auth')->forgetGuards();
     $this->get('/app/account')->assertOk();
 });

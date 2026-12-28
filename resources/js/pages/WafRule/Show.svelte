@@ -13,6 +13,7 @@
         target_label: string;
         type_label: string;
         pattern: string;
+        action_label: string;
         status_label: string;
         updated_at: string;
     }> = $props();
@@ -27,6 +28,7 @@
         { label: 'Yang diperiksa', value: item.target_label },
         { label: 'Cara mencocokkan', value: item.type_label },
         { label: 'Pola', value: item.pattern },
+        { label: 'Tindakan', value: item.action_label },
         { label: 'Status', value: item.status_label },
         { label: 'Diubah', value: dateTime(item.updated_at) },
     ]}

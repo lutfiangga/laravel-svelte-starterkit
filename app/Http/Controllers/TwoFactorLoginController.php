@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\TwoFactorLoginRequest;
-use App\Models\Activity;
+use App\Services\ActivityService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -32,7 +32,7 @@ class TwoFactorLoginController extends Controller
         $remember = $request->session()->pull(TwoFactorLoginRequest::PENDING)['remember'];
         Auth::login($user, $remember);
         $request->session()->regenerate();
-        Activity::record('login', $user);
+        ActivityService::record('login', $user);
 
         return redirect()->intended(route('admin.dashboard'));
     }

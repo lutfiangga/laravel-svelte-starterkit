@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ChecksPassword;
 use Illuminate\Validation\Rules\Password;
 
 class ResetPasswordRequest extends BaseRequest
 {
+    use ChecksPassword;
+
     public function authorize(): bool
     {
         return true;
@@ -29,7 +32,7 @@ class ResetPasswordRequest extends BaseRequest
             'email.required' => 'Isi alamat email kamu.',
             'email.email' => 'Alamat email belum benar. Contoh: nama@email.com.',
             'password.required' => 'Isi kata sandi baru.',
-            'password.min' => 'Kata sandi minimal :min karakter.',
+            ...$this->passwordMessages(),
             'password.confirmed' => 'Ulangi kata sandi dengan tulisan yang sama.',
         ];
     }

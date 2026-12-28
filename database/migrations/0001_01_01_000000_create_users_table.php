@@ -38,17 +38,6 @@ return new class extends Migration
             $table->longText('payload');
             $table->integer('last_activity')->index();
         });
-
-        Schema::create('activities', function (Blueprint $table) {
-            $table->ulid('id')->primary();
-            $table->foreignUlid('user_id')->nullable()->constrained()->nullOnDelete();
-            $table->string('action', 20)->index();
-            $table->string('subject', 50)->index();
-            $table->ulid('subject_id')->nullable();
-            $table->string('title', 150);
-            $table->json('fields')->nullable();
-            $table->logs();
-        });
     }
 
     /**
@@ -56,7 +45,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('activities');
         Schema::dropIfExists('users');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');

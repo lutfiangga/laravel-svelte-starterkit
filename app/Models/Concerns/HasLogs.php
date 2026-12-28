@@ -65,10 +65,10 @@ trait HasLogs
     /**
      * Shorten a user agent to fit the 20 character column, e.g. "Chrome/Windows".
      */
-    private static function deviceLabel(string $userAgent): ?string
+    public static function deviceLabel(string $userAgent): ?string
     {
         // Order matters: Edge and Opera also say "Chrome", Chrome also says "Safari", Android also says "Linux".
-        $browser = self::firstMatch($userAgent, ['Edg' => 'Edge', 'OPR' => 'Opera', 'Firefox' => 'Firefox', 'FxiOS' => 'Firefox', 'CriOS' => 'Chrome', 'Chrome' => 'Chrome', 'Safari' => 'Safari']);
+        $browser = self::firstMatch($userAgent, ['Edg' => 'Edge', 'OPR' => 'Opera', 'SamsungBrowser' => 'Samsung', 'Firefox' => 'Firefox', 'FxiOS' => 'Firefox', 'CriOS' => 'Chrome', 'Chrome' => 'Chrome', 'Safari' => 'Safari']);
         $system = self::firstMatch($userAgent, ['iPhone' => 'iPhone', 'iPad' => 'iPad', 'Android' => 'Android', 'Windows' => 'Windows', 'Mac OS' => 'macOS', 'Linux' => 'Linux']);
 
         return implode('/', array_filter([$browser, $system])) ?: (Str::substr($userAgent, 0, 20) ?: null);

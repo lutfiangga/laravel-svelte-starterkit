@@ -33,7 +33,7 @@
 
     /** On small screens the sidebar is a drawer; following a link closes it. */
     function close(): void {
-        if (aside.matches(':popover-open')) {
+        if (aside.matches(':is(:popover-open, .popover-open)')) {
             aside.hidePopover();
         }
     }
@@ -173,7 +173,7 @@
         background: var(--canvas);
         color: var(--ink);
 
-        &:popover-open {
+        &:is(:popover-open, :global(.popover-open)) {
             display: flex;
 
             @include motion-ok {

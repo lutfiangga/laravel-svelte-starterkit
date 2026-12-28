@@ -6,6 +6,7 @@
     import Icon from '@/components/Icon.svelte';
     import ImportDialog from '@/components/ImportDialog.svelte';
     import Menu from '@/components/Menu.svelte';
+    import StatusMenu from '@/components/StatusMenu.svelte';
     import type { Column, CrudIndex, Filter } from '@/types';
 
     const PAGE_SIZES = [10, 15, 25, 50, 100];
@@ -528,6 +529,17 @@
                                         <Link class="name" href="{url}/{row.id}">
                                             {text(row, column)}
                                         </Link>
+                                    {:else if column.change && can.update && !trashed && !locked(row)}
+                                        <StatusMenu
+                                            id={row.id}
+                                            {url}
+                                            field={column.key}
+                                            label={column.label}
+                                            value={String(row[column.key])}
+                                            text={text(row, column)}
+                                            tone={column.tone?.(row)}
+                                            options={column.change(row)}
+                                        />
                                     {:else}
                                         <span
                                             class={column.tone && [

@@ -6,7 +6,7 @@ use App\Models\WafRule;
 
 beforeEach(function () {
     $this->actingAs(User::factory()->admin()->create());
-    $this->input = ['name' => 'Cari backup', 'target' => 'address', 'type' => 'contains', 'pattern' => '/backup.zip', 'status' => 'active'];
+    $this->input = ['name' => 'Cari backup', 'target' => 'address', 'type' => 'contains', 'pattern' => '/backup.zip', 'action' => 'refuse', 'status' => 'active'];
 });
 
 it('applies a rule as soon as it is saved, changed, switched off, deleted or restored', function () {
@@ -25,6 +25,8 @@ it('applies a rule as soon as it is saved, changed, switched off, deleted or res
     $this->get('/data.sql')->assertNotFound();
 
     $rule->refresh()->update(['status' => 'active']);
+    $this->post('/app/waf-rules/bulk', ['action' => 'update', 'ids' => [$rule->id], 'field' => 'action', 'value' => 'ban'])->assertSessionHasNoErrors();
+    expect($rule->refresh()->action)->toBe('ban');
     $this->delete("/app/waf-rules/{$rule->id}");
     $this->get('/data.sql')->assertNotFound();
 
@@ -51,6 +53,7 @@ it('refuses patterns that are broken or would lock people out', function (array 
     'the login page' => [['type' => 'regex', 'pattern' => '^/LOGIN']],
     'its own list options' => [['pattern' => 'per_page=']],
     'your own browser' => [['target' => 'user_agent', 'pattern' => 'firefox']],
+    'too heavy' => [['type' => 'regex', 'pattern' => '(a+)+$']],
     'too short' => [['pattern' => '/a']],
 ]);
 

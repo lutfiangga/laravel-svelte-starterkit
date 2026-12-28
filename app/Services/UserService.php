@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\Activity;
 use App\Models\BaseModel;
 use App\Models\User;
 use Illuminate\Validation\ValidationException;
@@ -38,7 +37,7 @@ class UserService extends BaseService
             $record->syncRoles($data['roles']);
 
             if ($before !== $record->roles()->pluck('name')->sort()->values()->all()) {
-                Activity::record('updated', $record, ['roles']);
+                ActivityService::record('updated', $record, ['roles']);
             }
         }
     }

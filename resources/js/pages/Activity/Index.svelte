@@ -12,6 +12,7 @@
         action: string;
         action_label: string;
         subject: string;
+        subject_label: string;
         title: string;
         fields: string;
         created_at: string;
@@ -29,7 +30,7 @@
 
     /** "Rina: Produk "Kopi Gayo" (price, stock)" */
     const sentence = (row: Activity): string =>
-        `${row.user ?? '-'}: ${row.subject}${row.title ? ` "${row.title}"` : ''}${row.fields ? ` (${row.fields})` : ''}`;
+        `${row.user ?? '-'}: ${row.subject_label}${row.title ? ` "${row.title}"` : ''}${row.fields ? ` (${row.fields})` : ''}`;
 
     let {
         actions,
@@ -46,7 +47,6 @@
         {...props}
         url={index.url()}
         label="aktivitas"
-        detail
         filters={[
             { key: 'action', label: 'Aksi', options: actions },
             { key: 'subject', label: 'Menu', options: subjects },
@@ -60,12 +60,22 @@
                 format: (_, row) => row.action_label,
                 tone: (row) => tones[row.action] ?? 'quiet',
             },
-            { key: 'subject', label: 'Menu', sortable: true },
+            {
+                key: 'subject',
+                label: 'Menu',
+                sortable: true,
+                format: (_, row) => row.subject_label,
+            },
             {
                 key: 'title',
                 label: 'Data',
-                sortable: true,
                 format: (_, row) => row.title || '-',
+            },
+            {
+                key: 'fields',
+                label: 'Kolom berubah',
+                format: (_, row) => row.fields || '-',
+                wrap: true,
             },
             {
                 key: 'created_at',

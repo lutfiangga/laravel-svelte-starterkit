@@ -25,7 +25,9 @@ class Firewall
         }
 
         if ($this->firewall->refuses($request)) {
-            // The same page as any other 403, so attackers cannot tell that a firewall answered.
+            // Someone blocked by mistake has to know whom to ask, and which IP to mention.
+            $request->attributes->set('blocked_ip', $this->firewall->blockedAddress($request));
+
             abort(403);
         }
 

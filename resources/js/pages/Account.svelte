@@ -39,6 +39,7 @@
                     name="password"
                     type="password"
                     autocomplete="new-password"
+                    strict
                     hint="Kosongkan kalau tidak diganti. Kalau diganti, perangkat lain otomatis keluar."
                     error={errors.password}
                 />

@@ -127,9 +127,12 @@ return [
     |
     */
 
+    // The browser takes a __Host- cookie from this exact host only, so another subdomain cannot plant one here.
+    // It refuses the cookie without HTTPS, with a domain, or with another path.
     'cookie' => env(
         'SESSION_COOKIE',
-        Str::slug((string) env('APP_NAME', 'laravel')).'-session',
+        (env('SESSION_SECURE_COOKIE', env('APP_ENV') === 'production') && ! env('SESSION_DOMAIN') && env('SESSION_PATH', '/') === '/' ? '__Host-' : '')
+            .Str::slug((string) env('APP_NAME', 'laravel')).'-session',
     ),
 
     /*

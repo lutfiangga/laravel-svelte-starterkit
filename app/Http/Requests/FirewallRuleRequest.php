@@ -40,7 +40,7 @@ class FirewallRuleRequest extends BaseRequest
 
         if (filter_var($ip, FILTER_VALIDATE_IP) === false || ! $prefixIsValid) {
             $fail('Alamat IP belum benar. Contoh: 203.0.113.7 atau 203.0.113.0/24.');
-        } elseif ($this->input('action') === 'block' && IpUtils::checkIp((string) $this->ip(), $value)) {
+        } elseif ($this->input('action') === 'block' && array_any([(string) $this->ip(), ...$this->attributes->get('networks', [])], fn (string $own): bool => IpUtils::checkIp($own, $value))) {
             $fail('Ini alamat IP kamu sendiri. Kalau diblokir, kamu tidak bisa masuk lagi.');
         }
     }

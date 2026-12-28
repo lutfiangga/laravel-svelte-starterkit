@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\Activity;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\ActivityService;
 use App\Services\TwoFactorService;
 use Database\Seeders\AccessSeeder;
 use Illuminate\Support\Facades\Auth;
@@ -51,7 +51,7 @@ it('sets up with the password, then a code from the app, and stores nothing read
     expect($user->refresh()->hasTwoFactor())->toBeTrue()
         ->and($user->getRawOriginal('two_factor_secret'))->not->toContain($secret)
         ->and($user->two_factor_codes)->toHaveCount(8)
-        ->and(Activity::sole()->fields)->toBe(['two_factor_on'])
+        ->and(app(ActivityService::class)->entries()->sole()['fields'])->toBe('two_factor_on')
         ->and(json_encode($user))->not->toContain('two_factor');
     $this->get('/app/account')->assertInertia(fn (AssertableInertia $page) => $page->where('twoFactor.enabled', true)->where('twoFactor.setup', null));
 });
@@ -123,7 +123,7 @@ it('forgets a half finished login after a while or when the password changes', f
     $this->assertGuest();
 })->with([
     'time' => [fn () => test()->travel(11)->minutes()],
-    'password' => [fn (User $user) => $user->update(['password' => 'kata-sandi-baru'])],
+    'password' => [fn (User $user) => $user->update(['password' => 'Kata-sandi-baru1'])],
 ]);
 
 it('needs the password to switch it off or renew the backup codes', function () {
@@ -177,16 +177,16 @@ it('lets the owner back in with a new password after someone used up the tries',
         $this->post('/login/two-factor', ['code' => '000000']);
     }
 
-    $user->update(['password' => 'kata-sandi-baru']);
-    $this->post('/login', ['email' => $user->email, 'password' => 'kata-sandi-baru'])->assertRedirect('/login/two-factor');
+    $user->update(['password' => 'Kata-sandi-baru1']);
+    $this->post('/login', ['email' => $user->email, 'password' => 'Kata-sandi-baru1'])->assertRedirect('/login/two-factor');
     $this->post('/login/two-factor', ['code' => $codes[0]])->assertRedirect('/app');
 });
 
 it('rescues an account from the command line', function () {
     [$user] = userWithTwoFactor();
 
-    $this->artisan('user:rescue', ['email' => $user->email])->expectsQuestion('Kata sandi baru', 'kata-sandi-baru')->assertSuccessful();
+    $this->artisan('user:rescue', ['email' => $user->email])->expectsQuestion('Kata sandi baru', 'Kata-sandi-baru1')->assertSuccessful();
 
     expect($user->refresh()->hasTwoFactor())->toBeFalse();
-    $this->post('/login', ['email' => $user->email, 'password' => 'kata-sandi-baru'])->assertRedirect('/app');
+    $this->post('/login', ['email' => $user->email, 'password' => 'Kata-sandi-baru1'])->assertRedirect('/app');
 });

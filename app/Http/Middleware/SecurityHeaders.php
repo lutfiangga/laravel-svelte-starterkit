@@ -49,7 +49,7 @@ class SecurityHeaders
                 "default-src 'self'",
                 trim("script-src 'self' 'nonce-{$nonce}' {$captcha}"),
                 trim("frame-src 'self' {$captcha}"),
-                trim("connect-src 'self' {$captcha}"),
+                trim("connect-src 'self' https://tiles.openfreemap.org {$captcha}"),
                 "style-src 'self' 'nonce-{$nonce}'",
                 "img-src 'self' data: blob:",
                 "object-src 'none'",

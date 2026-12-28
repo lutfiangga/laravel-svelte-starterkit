@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\Activity;
 use App\Models\User;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
@@ -74,7 +73,7 @@ class TwoFactorService
                 'two_factor_step' => $step,
                 'remember_token' => Str::random(60),
             ])->saveQuietly();
-            Activity::record('updated', $user, ['two_factor_on']);
+            ActivityService::record('updated', $user, ['two_factor_on']);
 
             return $this->storeBackupCodes($user);
         });
@@ -84,7 +83,7 @@ class TwoFactorService
     {
         DB::transaction(function () use ($user): void {
             $user->forceFill(['two_factor_secret' => null, 'two_factor_step' => null, 'two_factor_codes' => null])->saveQuietly();
-            Activity::record('updated', $user, ['two_factor_off']);
+            ActivityService::record('updated', $user, ['two_factor_off']);
         });
     }
 
@@ -94,7 +93,7 @@ class TwoFactorService
     public function renewBackupCodes(User $user): array
     {
         return DB::transaction(function () use ($user): array {
-            Activity::record('updated', $user, ['two_factor_codes']);
+            ActivityService::record('updated', $user, ['two_factor_codes']);
 
             return $this->storeBackupCodes($user);
         });

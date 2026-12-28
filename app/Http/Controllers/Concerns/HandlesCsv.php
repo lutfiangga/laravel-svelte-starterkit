@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Concerns;
 
-use App\Models\Activity;
 use App\Models\BaseModel;
+use App\Services\ActivityService;
 use App\Services\CsvService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,7 +54,7 @@ trait HandlesCsv
             $query->whereKey($ids);
         }
 
-        Activity::record('exported', new $model);
+        ActivityService::record('exported', new $model);
 
         return $csv->download($this->csvName(), $this->csvColumns, $query->lazy(500)
             ->map(fn (BaseModel $record): array => $this->present($record)));

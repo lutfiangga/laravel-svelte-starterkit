@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Activity;
 use App\Models\Category;
 use App\Models\ContactMessage;
 use App\Models\FirewallEvent;
@@ -11,7 +10,10 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\ActivityService;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * Made-up records that show what the panel looks like when it is in use. Never runs in production.
@@ -50,8 +52,37 @@ class DemoSeeder extends Seeder
         ])->create();
         ContactMessage::query()->inRandomOrder()->limit(4)->get()->each->delete();
         FirewallEvent::factory(260)->state(fn (): array => self::recentDate(29))->create();
-        FirewallRule::factory(6)->create();
-        Activity::factory(80)->recycle(User::all())->state(fn (): array => self::recentDate())->create();
+        // Addresses from the attacks above, so their page has a place on the map.
+        FirewallEvent::query()->distinct()->limit(6)->pluck('ip')->each(fn (string $ip) => FirewallRule::factory()->create(['ip' => $ip]));
+        $this->activities();
+    }
+
+    private function activities(): void
+    {
+        $users = User::all();
+
+        for ($number = 0; $number < 80; $number++) {
+            $user = $users->random();
+
+            ActivityService::write([
+                'id' => (string) Str::ulid(),
+                'at' => Carbon::instance(self::recentDate()['created_at'])->toIso8601String(),
+                'user_id' => $user->id,
+                'user' => $user->name,
+                'action' => 'updated',
+                'subject_id' => null,
+                'fields' => [],
+                ...fake()->randomElement([
+                    ['subject' => 'product', 'title' => 'Kopi Gayo 250 g', 'fields' => ['price', 'stock']],
+                    ['subject' => 'product', 'title' => 'Teh Melati 100 g', 'fields' => ['status']],
+                    ['subject' => 'order', 'title' => 'ORD-204518', 'fields' => ['status']],
+                    ['subject' => 'category', 'title' => 'Camilan', 'fields' => ['description']],
+                    ['action' => 'created', 'subject' => 'product', 'title' => 'Sambal Roa 100 g'],
+                    ['action' => 'deleted', 'subject' => 'contact-message', 'title' => 'Sari Wulandari'],
+                    ['action' => 'exported', 'subject' => 'order', 'title' => ''],
+                ]),
+            ]);
+        }
     }
 
     private function access(): void

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Notification;
 
 beforeEach(function () {
     Notification::fake();
-    $this->input = ['name' => 'Rina', 'email' => 'rina@example.com', 'password' => 'rahasia-123', 'password_confirmation' => 'rahasia-123'];
+    $this->input = ['name' => 'Rina', 'email' => 'rina@example.com', 'password' => 'Rahasia-123', 'password_confirmation' => 'Rahasia-123'];
 });
 
 it('creates an account without any access and asks to verify the email', function () {

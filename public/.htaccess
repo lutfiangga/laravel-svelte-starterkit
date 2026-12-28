@@ -23,7 +23,9 @@ ErrorDocument 504 /error.html
 
 <IfModule mod_headers.c>
     Header always unset X-Powered-By
-    Header setifempty X-Content-Type-Options "nosniff"
+    Header unset X-Turbo-Charged-By
+    # Not "setifempty": LiteSpeed does not know it and sends that word as a header.
+    Header set X-Content-Type-Options "nosniff"
 
     # Built files carry a hash in their name, so a browser never has to ask for them twice.
     <If "%{REQUEST_URI} =~ m#^/build/assets/#">

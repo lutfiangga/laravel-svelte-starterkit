@@ -1,6 +1,7 @@
 <script lang="ts">
     import { tick } from 'svelte';
     import Icon from '@/components/Icon.svelte';
+    import { followKeyboard, visibleArea } from '@/lib/popover';
 
     let {
         label,
@@ -61,15 +62,15 @@
     /** Fixed to the screen, on the side with the most room; the phone keyboard counts as used room. */
     function position(): void {
         const box = trigger.getBoundingClientRect();
-        const height = visualViewport?.height ?? innerHeight;
-        const below = height - box.bottom - 12;
-        const up = below < 260 && box.top > below;
+        const { top, bottom } = visibleArea();
+        const up = bottom - box.bottom < 260 && box.top - top > bottom - box.bottom;
+        const edge = up
+            ? Math.min(box.top - 4, bottom)
+            : Math.max(box.bottom + 4, top);
         const width = Math.min(Math.max(box.width, 224), innerWidth - 16);
         const left = Math.max(8, Math.min(box.left, innerWidth - width - 8));
 
-        place = `left:${left}px;width:${width}px;max-height:${Math.max(160, Math.min(352, up ? box.top - 12 : below))}px;${
-            up ? `bottom:${innerHeight - box.top + 4}px` : `top:${box.bottom + 4}px`
-        }`;
+        place = `left:${left}px;width:${width}px;max-height:${Math.max(160, Math.min(352, up ? edge - top : bottom - edge))}px;top:${edge}px;translate:0 ${up ? '-100%' : '0'}`;
     }
 
     async function toggled(event: ToggleEvent): Promise<void> {
@@ -90,10 +91,17 @@
             0,
             rows.findIndex(([key]) => key === selected),
         );
-        await tick();
-        input?.focus({ preventScroll: true });
+        // Only once it is on screen: nothing hidden can take the focus or scroll.
+        await new Promise(requestAnimationFrame);
         reveal();
+
+        // On a phone this would bring up the keyboard over the list.
+        if (matchMedia('(pointer: fine)').matches) {
+            input?.focus({ preventScroll: true });
+        }
     }
+
+    $effect(() => (open ? followKeyboard(position) : undefined));
 
     function reveal(): void {
         document
@@ -299,7 +307,7 @@
         box-shadow: var(--shadow);
         color: var(--ink);
 
-        &:popover-open {
+        &:is(:popover-open, :global(.popover-open)) {
             display: flex;
             flex-direction: column;
         }
@@ -331,7 +339,8 @@
     }
 
     ul {
-        flex: 1;
+        // Not "1": with only a max-height around it, some Safari versions make that zero high.
+        flex: 0 1 auto;
         min-height: 0;
         margin: 0;
         padding: 0.25rem;

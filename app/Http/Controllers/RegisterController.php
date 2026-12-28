@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\RegisterRequest;
-use App\Models\Activity;
 use App\Models\Role;
+use App\Services\ActivityService;
 use App\Services\UserService;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -31,7 +31,7 @@ class RegisterController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
-        Activity::record('login', $user);
+        ActivityService::record('login', $user);
 
         // Laravel answers this with the verification email. Last, so a mail server that is down does not cost the account.
         event(new Registered($user));

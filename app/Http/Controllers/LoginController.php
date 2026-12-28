@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\TwoFactorLoginRequest;
-use App\Models\Activity;
+use App\Services\ActivityService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -30,7 +30,7 @@ class LoginController extends Controller
         }
 
         Auth::login($user, $request->boolean('remember'));
-        Activity::record('login', $user);
+        ActivityService::record('login', $user);
 
         return redirect()->intended(route('admin.dashboard'));
     }

@@ -47,6 +47,7 @@
                 sortable: true,
                 format: (_, row) => statuses[row.status] ?? row.status,
                 tone: (row) => orderTones[row.status] ?? 'quiet',
+                change: () => statuses,
             },
             {
                 key: 'created_at',

@@ -28,6 +28,7 @@ return new class extends Migration
             $table->string('target', 20);
             $table->string('type', 20);
             $table->string('pattern', 500);
+            $table->string('action', 10)->default('block');
             $table->string('status', 10);
             $table->logs();
         });
@@ -60,6 +61,11 @@ return new class extends Migration
             $table->string('method', 10);
             $table->string('path');
             $table->string('user_agent')->nullable();
+            $table->string('country', 2)->nullable();
+            $table->string('region', 100)->nullable();
+            $table->string('city', 100)->nullable();
+            $table->decimal('latitude', 8, 5)->nullable();
+            $table->decimal('longitude', 8, 5)->nullable();
             $table->logs();
         });
     }

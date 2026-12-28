@@ -264,6 +264,7 @@ Perintah kedua mendaftarkan izin baru dan aman diulang. Admin langsung mendapat 
                 key: 'status_label',
                 label: 'Status',
                 tone: (row) => (row.status === 'active' ? 'good' : 'quiet'),
+                change: () => statuses,
             },
             {
                 key: 'created_at',

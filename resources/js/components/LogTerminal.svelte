@@ -20,9 +20,10 @@
     // Like a real terminal: the newest line is at the bottom, and new lines appear by themselves.
     // Lists arrive newest first, so turning them around also settles lines from the same second.
     const lines = $derived(
-        rows
-            .toReversed()
-            .toSorted((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)),
+        // Not toReversed() and toSorted(): iOS 15 has neither.
+        [...rows]
+            .reverse()
+            .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)),
     );
     let screen: HTMLElement;
 

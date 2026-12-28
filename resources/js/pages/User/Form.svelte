@@ -54,6 +54,7 @@
                 name="password"
                 type="password"
                 autocomplete="new-password"
+                strict
                 required={!item}
                 hint={item
                     ? 'Kosongkan kalau tidak diganti. Kalau diganti, perangkat lain otomatis keluar.'

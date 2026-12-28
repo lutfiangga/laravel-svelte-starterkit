@@ -1,7 +1,11 @@
 <?php
 
+use App\Models\ContactMessage;
+use App\Models\Order;
+use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\WafRule;
 use Database\Seeders\AccessSeeder;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia;
@@ -14,17 +18,17 @@ beforeEach(function () {
 
 it('lets an admin add a user with a role', function () {
     $this->actingAs(User::factory()->admin()->create())
-        ->post('/app/users', ['name' => 'Rina', 'email' => 'rina@example.com', 'password' => 'rahasia-123', 'roles' => ['Bos']])
+        ->post('/app/users', ['name' => 'Rina', 'email' => 'rina@example.com', 'password' => 'Rahasia-123', 'roles' => ['Bos']])
         ->assertRedirect('/app/users');
 
     $user = User::firstWhere('email', 'rina@example.com');
     expect($user->hasRole('Bos'))->toBeTrue()
-        ->and(Hash::check('rahasia-123', $user->password))->toBeTrue();
+        ->and(Hash::check('Rahasia-123', $user->password))->toBeTrue();
 });
 
 it('refuses to hand out a role stronger than your own', function (string $role) {
     $this->actingAs(User::factory()->create()->assignRole('Staf'))
-        ->post('/app/users', ['name' => 'Rina', 'email' => 'rina@example.com', 'password' => 'rahasia-123', 'roles' => [$role]])
+        ->post('/app/users', ['name' => 'Rina', 'email' => 'rina@example.com', 'password' => 'Rahasia-123', 'roles' => [$role]])
         ->assertSessionHasErrors('roles.0');
 
     expect(User::where('email', 'rina@example.com')->exists())->toBeFalse();
@@ -76,3 +80,29 @@ it('sends you to the account page for your own email and password', function () 
 
     expect(Hash::check('password', $admin->refresh()->password))->toBeTrue()->and($admin->email)->not->toBe('lain@example.com');
 });
+
+it('asks for a strong password', function (string $password, string $message) {
+    $this->actingAs(User::factory()->admin()->create())
+        ->post('/app/users', ['name' => 'Rina', 'email' => 'rina@example.com', 'password' => $password])
+        ->assertSessionHasErrors(['password' => $message]);
+})->with([
+    ['Ab-1234', 'Kata sandi minimal 8 karakter.'],
+    ['rahasia-123', 'Kata sandi harus punya huruf besar dan huruf kecil.'],
+    ['Rahasia-abc', 'Kata sandi harus punya angka.'],
+    ['Rahasia1234', 'Kata sandi harus punya simbol, misalnya ! atau -.'],
+]);
+
+it('deletes for good only what is in the trash, and never an account stronger than your own', function (string $url, string $model) {
+    Permission::findOrCreate('user.purge');
+    $record = $model::factory()->create();
+    $this->actingAs(User::factory()->admin()->create())->delete("/app/{$url}/{$record->id}/purge")->assertNotFound();
+
+    $record->delete();
+    $this->get("/app/{$url}?trashed=1")->assertInertia(fn ($page) => $page->where('can.purge', true));
+    $this->delete("/app/{$url}/{$record->id}/purge")->assertSessionHasNoErrors();
+    expect($model::withTrashed()->find($record->id))->toBeNull();
+
+    $admin = User::factory()->admin()->create();
+    $admin->delete();
+    $this->actingAs(User::factory()->create()->givePermissionTo('user.purge'))->delete("/app/users/{$admin->id}/purge")->assertForbidden();
+})->with([['users', User::class], ['orders', Order::class], ['contact-messages', ContactMessage::class], ['waf-rules', WafRule::class]]);

@@ -54,16 +54,17 @@ Route::middleware('auth')->group(function (): void {
 Route::middleware(['auth', 'verified', EncryptHistory::class, RequireTwoFactor::class])->prefix('app')->name('admin.')->group(function (): void {
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::get('search', SearchController::class)->name('search');
-    Route::crud('contact-messages', ContactMessageController::class, ['view', 'delete', 'restore']);
-    Route::crud('users', UserController::class);
+    Route::crud('contact-messages', ContactMessageController::class, ['view', 'delete', 'restore', 'purge']);
+    Route::crud('users', UserController::class, ['view', 'create', 'update', 'delete', 'restore', 'purge']);
     Route::crud('products', ProductController::class, ['view', 'create', 'update', 'delete', 'restore', 'purge', 'export', 'import']);
     Route::crud('categories', CategoryController::class, ['view', 'create', 'update', 'delete', 'restore', 'purge', 'export', 'import']);
-    Route::crud('orders', OrderController::class, ['view', 'update', 'delete', 'restore', 'export']);
+    Route::crud('orders', OrderController::class, ['view', 'update', 'delete', 'restore', 'purge', 'export']);
     Route::crud('firewall-rules', FirewallRuleController::class, ['view', 'create', 'update', 'delete']);
-    Route::crud('waf-rules', WafRuleController::class);
+    Route::crud('waf-rules', WafRuleController::class, ['view', 'create', 'update', 'delete', 'restore', 'purge']);
     Route::crud('firewall-events', FirewallEventController::class, ['view', 'export']);
     Route::get('system-logs', SystemLogController::class)->middleware('can:system-log.view')->name('system-logs.index');
-    Route::crud('activities', ActivityController::class, ['view', 'export']);
+    Route::get('activities', [ActivityController::class, 'index'])->middleware('can:activity.view')->name('activities.index');
+    Route::get('activities/export', [ActivityController::class, 'export'])->middleware('can:activity.export')->name('activities.export');
     Route::delete('users/{account}/two-factor', [TwoFactorController::class, 'reset'])->name('users.two-factor.reset');
     Route::post('roles/bulk', [RoleController::class, 'bulk'])->name('roles.bulk');
     Route::resource('roles', RoleController::class)->except('show');

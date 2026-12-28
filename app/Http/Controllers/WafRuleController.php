@@ -7,11 +7,11 @@ use App\Models\WafRule;
 
 class WafRuleController extends BaseController
 {
-    protected array $bulkEditable = ['status'];
+    protected array $bulkEditable = ['status', 'action'];
 
     protected function listData(): array
     {
-        return ['targets' => WafRule::TARGETS, 'types' => WafRule::TYPES, 'statuses' => WafRule::STATUSES];
+        return ['targets' => WafRule::TARGETS, 'types' => WafRule::TYPES, 'actions' => WafRule::ACTIONS, 'statuses' => WafRule::STATUSES];
     }
 
     protected function formData(?BaseModel $record = null): array

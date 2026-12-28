@@ -29,6 +29,10 @@ export default defineConfig({
             formVariants: true,
         }),
     ]),
+    build: {
+        // The usual targets, but back to iOS 15.4; the default leaves out everything before 16.4.
+        target: ['chrome111', 'edge111', 'firefox114', 'safari15.4'],
+    },
     server: {
         watch: {
             ignored: [

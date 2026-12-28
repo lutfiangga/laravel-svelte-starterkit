@@ -20,11 +20,12 @@
     }: CrudIndex<Rule> & { actions: Record<string, string> } = $props();
 </script>
 
-<AdminLayout title="Aturan IP" description="Alamat IP yang selalu diizinkan atau diblokir.">
+<AdminLayout title="Daftar hitam IP" description="Alamat IP yang diblokir, dan yang selalu diizinkan.">
     <DataTable
         {...props}
         url={index.url()}
-        label="aturan"
+        label="IP"
+        detail
         filters={[{ key: 'action', label: 'Tindakan', options: actions }]}
         columns={[
             { key: 'ip', label: 'Alamat IP', sortable: true },

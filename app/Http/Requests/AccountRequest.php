@@ -2,11 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ChecksPassword;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class AccountRequest extends BaseRequest
 {
+    use ChecksPassword;
+
     public function rules(): array
     {
         return [
@@ -32,7 +35,7 @@ class AccountRequest extends BaseRequest
             'email.required' => 'Isi alamat email.',
             'email.email' => 'Alamat email belum benar. Contoh: nama@email.com.',
             'email.unique' => 'Email ini sudah dipakai.',
-            'password.min' => 'Kata sandi minimal :min karakter.',
+            ...$this->passwordMessages(),
             'password.confirmed' => 'Ulangi kata sandi baru dengan tulisan yang sama.',
             'current_password.required' => 'Isi kata sandi sekarang untuk mengganti email atau kata sandi.',
             'current_password.current_password' => 'Kata sandi sekarang salah.',

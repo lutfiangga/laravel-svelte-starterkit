@@ -33,6 +33,11 @@
         'Kembali, lalu coba lagi.',
     ];
 
+    const blocked: [string, string] = [
+        'Kamu tidak bisa mengakses website ini',
+        'Alamat IP kamu diblokir. Kalau ini keliru, hubungi pengelola website dan sebutkan IP di bawah.',
+    ];
+
     /** One digit per box of 130 by 250, as a function of its left side. */
     const digits: Record<string, (x: number) => string> = {
         0: (x) => `M${x} 65A65 65 0 0 1 ${x + 130} 65V185A65 65 0 0 1 ${x} 185Z`,
@@ -47,10 +52,12 @@
         9: (x) => `M${x + 130} 65A65 65 0 1 0 ${x + 65} 130H${x + 130}M${x + 130} 65V185A65 65 0 0 1 ${x + 65} 250H${x + 15}`,
     };
 
-    let { status }: { status: number } = $props();
+    let { status, blockedIp }: { status: number; blockedIp: string | null } = $props();
 
     const [title, text] = $derived(
-        texts[status === 405 ? 404 : status] ?? (status < 500 ? other : texts[500]),
+        blockedIp
+            ? blocked
+            : (texts[status === 405 ? 404 : status] ?? (status < 500 ? other : texts[500])),
     );
     const drawing = $derived(
         [...String(status)]
@@ -65,18 +72,22 @@
     {text}
     art={{ d: drawing, viewBox: '-70 -70 670 390' }}
 >
-    <div class="actions">
-        {#if status >= 500}
-            <button class="button" type="button" onclick={() => location.reload()}>
-                Coba lagi
-            </button>
-        {:else}
-            <button class="button" type="button" onclick={() => history.back()}>
-                Kembali
-            </button>
-        {/if}
-        <Link class="button outline" href={home()}>Ke beranda</Link>
-    </div>
+    {#if blockedIp}
+        <p>IP yang diblokir: <strong>{blockedIp}</strong></p>
+    {:else}
+        <div class="actions">
+            {#if status >= 500}
+                <button class="button" type="button" onclick={() => location.reload()}>
+                    Coba lagi
+                </button>
+            {:else}
+                <button class="button" type="button" onclick={() => history.back()}>
+                    Kembali
+                </button>
+            {/if}
+            <Link class="button outline" href={home()}>Ke beranda</Link>
+        </div>
+    {/if}
     <small>Kode {status}</small>
 </LoginLayout>
 

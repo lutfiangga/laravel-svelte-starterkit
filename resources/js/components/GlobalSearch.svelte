@@ -280,6 +280,11 @@
     dialog {
         width: min(36rem, calc(100vw - 2rem));
         margin-top: min(14vh, 8rem);
+
+        @media (pointer: coarse) {
+            margin-top: 1rem;
+        }
+
         padding: 0;
         overflow: hidden;
         border: 1px solid var(--field);
@@ -318,6 +323,11 @@
         max-height: min(24rem, 55vh);
         padding: 0.4rem;
         overflow-y: auto;
+
+        // Room for the phone keyboard.
+        @media (pointer: coarse) {
+            max-height: 38svh;
+        }
     }
 
     .title {

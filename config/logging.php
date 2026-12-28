@@ -81,6 +81,14 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Who changed what; see App\Services\ActivityService. Its own level, or production's LOG_LEVEL would drop it.
+        'activity' => [
+            'driver' => 'monthly',
+            'path' => storage_path('logs/activities/activity.log'),
+            'level' => 'info',
+            'max_files' => 12,
+        ],
+
         'slack' => [
             'driver' => 'slack',
             'url' => env('LOG_SLACK_WEBHOOK_URL'),

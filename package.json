@@ -17,6 +17,7 @@
         "clsx": "^2.1.1",
         "concurrently": "^10.0.3",
         "laravel-vite-plugin": "^3.1",
+        "maplibre-gl": "^6.23.1",
         "sass": "^1.109.0",
         "svelte": "^5.16.0",
         "typescript": "^5.7.2",

@@ -1,9 +1,9 @@
 <?php
 
-use App\Models\Activity;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\ActivityService;
 use Database\Seeders\AccessSeeder;
 use Illuminate\Http\UploadedFile;
 use Inertia\Testing\AssertableInertia;
@@ -53,7 +53,7 @@ it('exports what the filters show and defuses spreadsheet formulas', function ()
     $csv = $this->get('/app/products/export?filter[status]=draft')->assertOk()->streamedContent();
 
     expect($csv)->toContain("'=HYPERLINK", 'Kopi', 'Draf')->not->toContain('Tidak ikut')
-        ->and(Activity::where('action', 'exported')->exists())->toBeTrue();
+        ->and(app(ActivityService::class)->entries()->where('action', 'exported'))->toHaveCount(1);
 });
 
 it('imports rows using the words people see on screen', function () {
@@ -109,12 +109,11 @@ it('keeps a category that still has products', function () {
 
 it('logs the names of changed fields, never their values', function () {
     $product = Product::factory()->for($this->category)->create();
-    Activity::query()->forceDelete();
 
     $product->update(['price' => 987654]);
 
-    expect(Activity::sole()->fields)->toBe(['price'])
-        ->and(json_encode(Activity::sole()->toArray()))->not->toContain('987654');
+    expect(app(ActivityService::class)->entries()->firstWhere('action', 'updated')['fields'])->toBe('price')
+        ->and(app(ActivityService::class)->entries()->toJson())->not->toContain('987654');
 });
 
 it('opens every page of the panel', function (string $uri) {

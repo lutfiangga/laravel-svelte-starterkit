@@ -34,6 +34,7 @@
                 name="password"
                 type="password"
                 autocomplete="new-password"
+                strict
                 required
                 error={errors.password}
             />

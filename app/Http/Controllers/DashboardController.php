@@ -22,6 +22,12 @@ class DashboardController extends Controller
             'orders' => $user->can('order.view') ? $dashboard->latestOrders() : null,
             'messages' => $user->can('contact-message.view') ? $dashboard->latestMessages() : null,
             'attacks' => $user->can('firewall-event.view') ? $dashboard->attackReasons($days) : null,
+            'places' => $user->can('firewall-event.view') ? $dashboard->attackPlaces($days) : null,
+            // Only when a place on the map is opened.
+            'attackers' => Inertia::optional(fn (): array => $user->can('firewall-event.view')
+                ? $dashboard->attacksFrom($request->float('latitude'), $request->float('longitude'), $days)
+                : []),
+            'blocked' => $user->can('firewall-rule.view') ? $dashboard->blockedCountries() : null,
         ]);
     }
 }

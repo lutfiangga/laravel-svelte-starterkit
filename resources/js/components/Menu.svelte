@@ -25,7 +25,7 @@
     let place = $state<Record<'top' | 'bottom' | 'left' | 'right', string>>();
 
     function hide(): void {
-        if (panel?.matches(':popover-open')) {
+        if (panel?.matches(':is(:popover-open, .popover-open)')) {
             panel.hidePopover();
         }
     }

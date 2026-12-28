@@ -59,7 +59,7 @@ Terima semua props dari controller dengan `{...props}`, lalu tambahkan:
 | `card`         | Isi kartu, memunculkan tombol tabel/kartu                                     |
 | `terminal`     | Isi terminal, memunculkan tombol tabel/terminal                               |
 
-Pilihan tiap kolom: `key`, `label`, `sortable`, `format`, `numeric` (rata kanan), `wrap` (teks panjang tampil penuh), `optional` (tersembunyi sampai dipilih), dan `tone` (label warna: `good`, `info`, `busy`, `bad`, `quiet`).
+Pilihan tiap kolom: `key`, `label`, `sortable`, `format`, `numeric` (rata kanan), `wrap` (teks panjang tampil penuh), `optional` (tersembunyi sampai dipilih), `tone` (label warna: `good`, `info`, `busy`, `bad`, `quiet`), dan `change` (nilainya bisa diganti langsung dari tabel; kolomnya harus ada di `$bulkEditable`).
 
 ![Aksi untuk banyak baris](images/pilih-banyak.webp)
 
@@ -73,11 +73,12 @@ Pilihan tiap kolom: `key`, `label`, `sortable`, `format`, `numeric` (rata kanan)
 
 | Kebutuhan                   | Tulis                                                            |
 | --------------------------- | ---------------------------------------------------------------- |
-| Teks, angka, email, tanggal | `type="..."` seperti input biasa                                 |
+| Teks, angka, email          | `type="..."` seperti input biasa                                 |
 | Teks panjang                | `multiline`                                                      |
 | Dropdown yang bisa dicari   | `options={{ nilai: 'Label' }}`                                   |
 | Upload file                 | `type="file"`, ditambah `accept` dan `maxMegabytes`              |
 | Upload lewat link           | tambahkan `link`, dan nama kolomnya di `$fileLinks` pada request |
+| Tanggal, bisa dengan jam    | `type="date"` atau `type="datetime-local"`                       |
 | Wajib diisi                 | `required`, bintang merah muncul sendiri                         |
 
 Untuk form di luar CRUD, pakai `BaseForm`. Formulir untuk tamu sebaiknya menyalakan `honeypot` dan `captcha`, dipasangkan dengan `honeypotRules()` dan `captchaRules()` di request.

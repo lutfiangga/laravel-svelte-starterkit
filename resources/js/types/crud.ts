@@ -44,6 +44,8 @@ export type Column<T> = {
     optional?: boolean;
     /** Coloured label, for statuses. */
     tone?: (row: T) => Tone;
+    /** What the value can be changed to right in the table; the controller must list the key in $bulkEditable. */
+    change?: (row: T) => Record<string, string>;
 };
 
 export type Tone = 'good' | 'info' | 'busy' | 'bad' | 'quiet';
@@ -58,3 +60,15 @@ export type Filter = {
     /** value => label, as Laravel sends it. */
     options: Record<string, string>;
 };
+
+/** Roughly where an IP address is. */
+export type Place = {
+    country: string | null;
+    region: string | null;
+    city: string | null;
+    latitude: number | null;
+    longitude: number | null;
+};
+
+/** What IpLocationService found; comes a moment after the page. */
+export type IpLookup = { found: (Place & { network: string | null }) | null };

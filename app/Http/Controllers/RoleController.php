@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\RoleRequest;
-use App\Models\Activity;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\ActivityService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -71,7 +71,7 @@ class RoleController extends Controller implements HasMiddleware
             $role = new Role(['name' => $request->validated('name'), 'is_default' => $request->filled('is_default')]);
             $role->save();
             $role->syncPermissions($request->validated('permissions', []));
-            Activity::record('created', $role);
+            ActivityService::record('created', $role);
         });
 
         $this->success('Peran ditambahkan.');
@@ -96,7 +96,7 @@ class RoleController extends Controller implements HasMiddleware
         DB::transaction(function () use ($request, $role): void {
             $role->update(['name' => $request->validated('name'), 'is_default' => $request->filled('is_default')]);
             $role->syncPermissions($request->validated('permissions', []));
-            Activity::record('updated', $role, $role->wasChanged('is_default') ? ['permissions', 'is_default'] : ['permissions']);
+            ActivityService::record('updated', $role, $role->wasChanged('is_default') ? ['permissions', 'is_default'] : ['permissions']);
         });
 
         $this->success('Peran diperbarui.');
@@ -134,7 +134,7 @@ class RoleController extends Controller implements HasMiddleware
         }
 
         $role->delete();
-        Activity::record('deleted', $role);
+        ActivityService::record('deleted', $role);
     }
 
     /**

@@ -2,12 +2,15 @@
 
 namespace App\Services;
 
+use App\Http\Resources\FirewallEventResource;
 use App\Models\ContactMessage;
 use App\Models\FirewallEvent;
+use App\Models\FirewallRule;
 use App\Models\Order;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 class DashboardService
 {
@@ -86,6 +89,79 @@ class DashboardService
             ->pluck('total', 'reason')
             ->map(fn (mixed $total): int => (int) $total)
             ->all();
+    }
+
+    /**
+     * Where the attacks came from, as far as Cloudflare told us; most attacks first.
+     *
+     * @return list<array{country: string|null, region: string|null, city: string|null, latitude: float, longitude: float, total: int}>
+     */
+    public function attackPlaces(int $days): array
+    {
+        return array_values(FirewallEvent::query()
+            ->where('created_at', '>=', $this->start($days))
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->toBase()
+            ->selectRaw('country, region, city, latitude, longitude, count(*) as total')
+            ->groupBy('country', 'region', 'city', 'latitude', 'longitude')
+            ->orderByDesc('total')
+            // More circles than this only cover each other.
+            ->limit(100)
+            ->get()
+            ->map(fn (object $place): array => [
+                'country' => $place->country,
+                'region' => $place->region,
+                'city' => $place->city,
+                'latitude' => (float) $place->latitude,
+                'longitude' => (float) $place->longitude,
+                'total' => (int) $place->total,
+            ])->all());
+    }
+
+    /**
+     * The newest attacks from one of the places above.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function attacksFrom(float $latitude, float $longitude, int $days): array
+    {
+        return array_values(FirewallEvent::query()
+            ->where('created_at', '>=', $this->start($days))
+            ->where('latitude', $latitude)
+            ->where('longitude', $longitude)
+            ->latest()
+            // More dots than this do not fit on the map.
+            ->limit(60)
+            ->get()
+            ->map(fn (FirewallEvent $attack): array => FirewallEventResource::make($attack)->resolve())
+            ->all());
+    }
+
+    /**
+     * The countries of the addresses that are blocked now, known from their last attack.
+     *
+     * @return list<array{country: string|null, total: int}> most addresses first
+     */
+    public function blockedCountries(): array
+    {
+        $blocked = FirewallRule::query()
+            ->where('action', 'block')
+            ->where(fn (Builder $query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+            ->select(['country' => FirewallEvent::query()
+                ->select('country')
+                ->whereColumn('firewall_events.ip', 'firewall_rules.ip')
+                ->whereNotNull('country')
+                ->latest()
+                ->limit(1)]);
+
+        return array_values(DB::query()->fromSub($blocked, 'blocked')
+            ->selectRaw('country, count(*) as total')
+            ->groupBy('country')
+            ->orderByDesc('total')
+            ->get()
+            ->map(fn (object $row): array => ['country' => $row->country, 'total' => (int) $row->total])
+            ->all());
     }
 
     /**

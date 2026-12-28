@@ -2,11 +2,14 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ChecksPassword;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class RegisterRequest extends BaseRequest
 {
+    use ChecksPassword;
+
     public function authorize(): bool
     {
         return true;
@@ -34,7 +37,7 @@ class RegisterRequest extends BaseRequest
             'email.email' => 'Alamat email belum benar. Contoh: nama@email.com.',
             'email.unique' => 'Email ini sudah dipakai.',
             'password.required' => 'Isi kata sandi baru.',
-            'password.min' => 'Kata sandi minimal :min karakter.',
+            ...$this->passwordMessages(),
             'password.confirmed' => 'Ulangi kata sandi dengan tulisan yang sama.',
             'captcha.*' => 'Tunggu sampai pemeriksaan keamanan selesai, lalu coba lagi.',
         ];

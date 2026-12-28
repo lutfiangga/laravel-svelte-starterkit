@@ -72,6 +72,7 @@ abstract class BaseController extends Controller
         return $this->page('Show', [
             'item' => $this->present($record),
             'can' => ['update' => $this->hasRoute('edit') && Gate::allows('update', $record)],
+            ...$this->showData($record),
         ]);
     }
 
@@ -203,6 +204,16 @@ abstract class BaseController extends Controller
      * @return array<string, mixed>
      */
     protected function formData(?BaseModel $record = null): array
+    {
+        return [];
+    }
+
+    /**
+     * Extra props for the detail page, such as related records.
+     *
+     * @return array<string, mixed>
+     */
+    protected function showData(BaseModel $record): array
     {
         return [];
     }

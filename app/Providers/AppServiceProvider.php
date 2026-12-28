@@ -206,14 +206,12 @@ class AppServiceProvider extends ServiceProvider
             app()->isProduction(),
         );
 
-        Password::defaults(fn (): ?Password => app()->isProduction()
-            ? Password::min(12)
-                ->mixedCase()
-                ->letters()
-                ->numbers()
-                ->symbols()
-                ->uncompromised()
-            : null,
-        );
+        Password::defaults(function (): Password {
+            // FormField "strict" shows these while typing; keep the two the same.
+            $rule = Password::min(8)->mixedCase()->numbers()->symbols();
+
+            // Asks a service on the internet, so not while developing.
+            return app()->isProduction() ? $rule->uncompromised() : $rule;
+        });
     }
 }

@@ -8,11 +8,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Prunable;
 
-#[Fillable(['ip', 'reason', 'method', 'path', 'user_agent'])]
+#[Fillable(['ip', 'reason', 'method', 'path', 'user_agent', 'country', 'region', 'city', 'latitude', 'longitude'])]
 class FirewallEvent extends BaseModel
 {
     /** @use HasFactory<FirewallEventFactory> */
     use HasFactory, Prunable;
+
+    protected $casts = ['latitude' => 'float', 'longitude' => 'float'];
 
     protected array $searchable = ['ip', 'path'];
 

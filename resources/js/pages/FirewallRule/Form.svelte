@@ -6,6 +6,7 @@
     let {
         item,
         ip,
+        yours,
         actions,
     }: {
         item: {
@@ -17,17 +18,19 @@
         } | null;
         /** Filled in when coming from an attack. */
         ip: string;
+        /** The address this request came from. */
+        yours: string;
         actions: Record<string, string>;
     } = $props();
 </script>
 
-<CrudForm {item} url={index.url()} label="aturan IP">
+<CrudForm {item} url={index.url()} label="IP">
     {#snippet children(errors)}
         <FormField
             label="Alamat IP"
             name="ip"
             maxlength={50}
-            hint="Satu alamat, atau satu rentang seperti 203.0.113.0/24."
+            hint="Satu alamat, atau satu rentang seperti 203.0.113.0/24. IP kamu sekarang: {yours}."
             required
             value={item?.ip ?? ip}
             error={errors.ip}
